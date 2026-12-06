@@ -1,0 +1,95 @@
+name: Publish migration image
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: migration-image-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish without deployment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify publication source
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/master" ]]; then
+            echo "Migration images must be published from master" >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor HEAD origin/master
+      - name: Resolve image and version
+        id: image
+        run: |
+          release_tag=$(git describe --tags --match 'v[0-9]*' --abbrev=0)
+          if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid source release tag: $release_tag" >&2
+            exit 1
+          fi
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "version=${release_tag#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        id: meta
+        with:
+          images: ${{ steps.image.outputs.name }}
+          flavor: latest=false
+          tags: type=raw,value=migration-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.image.outputs.version }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        id: build
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.image.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Verify platforms and record digest
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid image digest: $IMAGE_DIGEST" >&2
+            exit 1
+          fi
+          image_ref="$IMAGE_NAME@$IMAGE_DIGEST"
+          docker buildx imagetools inspect --raw "$image_ref" | jq --exit-status \
+            '[.manifests[].platform | "\(.os)/\(.architecture)"] |
+            index("linux/amd64") != null and index("linux/arm64") != null'
+          printf 'BOT_IMAGE=%s\n' "$image_ref" > migration-image.env
+          {
+            printf '### Migration image published\n\n'
+            printf 'Source commit: `%s`\n\n' "$GITHUB_SHA"
+            printf '```text\nBOT_IMAGE=%s\n```\n\n' "$image_ref"
+            printf 'Verified platforms: linux/amd64, linux/arm64\n\n'
+            printf 'Production deployment is a separate Release workflow.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload image reference
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: migration-image
+          path: migration-image.env
+          if-no-files-found: error

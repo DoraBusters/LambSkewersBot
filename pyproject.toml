@@ -21,6 +21,10 @@ dependencies = [
     "tenacity>=8.0,<10",
 ]
 
+[project.urls]
+Repository = "https://github.com/DoraBusters/LambSkewersBot"
+Issues = "https://github.com/DoraBusters/LambSkewersBot/issues"
+
 [project.optional-dependencies]
 dev = [
     "ruff>=0.4",

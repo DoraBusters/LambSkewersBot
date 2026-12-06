@@ -191,7 +191,11 @@ CI는 GitHub Actions에서 `master`, `development`, 모든 PR에 대해 실행�
 | Job | 내용 |
 |-----|------|
 | `ci` | Python 3.11 + 3.14 matrix, ruff check, ruff format check, pytest coverage |
-| `secrets` | gitleaks secret scan |
+| `secrets` | 버전·SHA256을 고정한 Gitleaks CLI로 Push·PR의 커밋 이력 검사, 마스킹된 SARIF Artifact 생성 |
+
+Gitleaks 검사는 라이선스 키나 별도 Secret 없이 외부 Fork PR에서도 실행됩니다.
+첫 기여자의 workflow 실행에는 GitHub 정책에 따라 유지관리자의 승인이 필요할 수 있습니다.
+CLI를 갱신할 때는 `ci.yml`의 버전·SHA256과 `.pre-commit-config.yaml`의 버전을 함께 갱신합니다.
 
 CD는 GitHub Release publish 이벤트에서 실행됩니다.
 
@@ -203,6 +207,14 @@ CD는 GitHub Release publish 이벤트에서 실행됩니다.
 
 버전은 git tag가 단일 진실 공급원입니다. `pyproject.toml`은 `dynamic = ["version"]`와 `setuptools-scm`을 사용합니다.
 GitHub Actions는 full commit SHA로 고정하며 Dependabot이 `development` 대상 업데이트를 생성합니다.
+
+GHCR 이미지는 `ghcr.io/dorabusters/lambskewersbot`을 사용합니다.
+`Publish migration image` 수동 workflow는 `master`에서 `migration-<commit SHA>` 태그로
+linux/amd64·linux/arm64 이미지만 발행하고, digest를 실행 Summary와 `migration-image` Artifact에 기록합니다.
+빌드 버전은 해당 commit에서 가장 가까운 `vX.Y.Z` tag에서 읽으며, `latest`와 정식 버전 태그는 갱신하지 않습니다.
+이 workflow는 `master`에 병합된 뒤 실행할 수 있습니다.
+패키지 권한·Visibility·Pi Pull 확인과 전환·롤백 순서는
+[Organization 이전 운영 절차](docs/organization-migration.md)를 따릅니다.
 
 ## 필요한 GitHub Secrets
 
@@ -245,4 +257,4 @@ Q. 봇은 어떻게 만드나요?
 
 향후 GPL 계열 의존성을 제거한 뒤 프로젝트 라이선스를 변경할 계획입니다.
 최종 라이선스와 구현 방식은 추가 논의를 통해 결정합니다.
-진행 상황은 [관련 이슈](https://github.com/kry-p/SungsimdangBot/issues/116)를 참고하세요.
+진행 상황은 [관련 이슈](https://github.com/DoraBusters/LambSkewersBot/issues/116)를 참고하세요.
