@@ -76,30 +76,61 @@ docker image inspect "$image_ref" --format '{{.Os}}/{{.Architecture}}'
 
 배포 승인 전에 Pi에서 실행합니다. 백업에는 비밀 값이 있으므로 서버에만 보관하고 Git에 추가하지 않습니다.
 아래 SQLite backup API는 봇이 실행 중이어도 일관된 DB snapshot을 생성합니다.
+명령 전체를 별도 Bash에서 실행하며, 파일 복사·DB snapshot·무결성 검사 중 하나라도 실패하면 중단합니다.
+모든 작업이 성공한 백업에만 `.complete` 표시를 남깁니다.
 
 ```bash
-cd ~/sungsimdangbot
+bash -euo pipefail -s -- "$HOME/sungsimdangbot" <<'BASH'
+cd "${1:?Deployment directory is required}"
 umask 077
-backup_dir="$PWD/backups/pre-organization-$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$backup_dir"
+for file in .env .deploy.env docker-compose.yml; do
+  if [[ ! -s "$file" ]]; then
+    printf 'Missing or empty deployment file: %s\n' "$file" >&2
+    exit 1
+  fi
+done
+mkdir -p backups
+backup_dir=$(mktemp -d "$PWD/backups/pre-organization-$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")
+container_backup=""
+cleanup() {
+  if [[ -n "$container_backup" ]]; then
+    docker exec sungsimdangbot rm -f -- "$container_backup" > /dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
 cp .env .deploy.env docker-compose.yml "$backup_dir/"
 docker inspect sungsimdangbot --format '{{.Config.Image}}' > "$backup_dir/running-image.txt"
-docker exec sungsimdangbot python -c '
+container_backup=$(docker exec sungsimdangbot python -c '
+from contextlib import closing
+import os
 import sqlite3
-source = sqlite3.connect("file:/app/data/bot.db?mode=ro", uri=True)
-target = sqlite3.connect("/tmp/bot-migration-backup.db")
-source.backup(target)
-target.close()
-source.close()
-'
-docker cp sungsimdangbot:/tmp/bot-migration-backup.db "$backup_dir/bot.db"
-docker exec sungsimdangbot python -c 'from pathlib import Path; Path("/tmp/bot-migration-backup.db").unlink()'
+import tempfile
+
+descriptor, path = tempfile.mkstemp(prefix="bot-migration-", suffix=".db")
+os.close(descriptor)
+try:
+    with closing(sqlite3.connect("file:/app/data/bot.db?mode=ro", uri=True)) as source:
+        with closing(sqlite3.connect(path)) as target:
+            source.backup(target)
+            if target.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise RuntimeError("Database backup failed integrity check")
+    print(path)
+except BaseException:
+    os.unlink(path)
+    raise
+')
+test -n "$container_backup"
+docker cp "sungsimdangbot:$container_backup" "$backup_dir/bot.db"
+test -s "$backup_dir/bot.db"
 chmod 600 "$backup_dir/.env" "$backup_dir/.deploy.env" "$backup_dir"/*
+touch "$backup_dir/.complete"
 printf 'Backup directory: %s\n' "$backup_dir"
+BASH
 ```
 
 백업된 `.deploy.env`의 기존 image digest로 Pull 가능한지 확인합니다.
-DB snapshot의 무결성, `data` 디렉터리의 UID 1000 쓰기 권한과 기존 데이터 상태를 기록합니다.
+`.complete`가 없는 디렉터리는 실패한 백업이므로 롤백에 사용하지 않습니다.
+`data` 디렉터리의 UID 1000 쓰기 권한과 기존 데이터 상태를 기록합니다.
 CD는 SCP로 Compose와 `.deploy.env`를 덮어쓰므로 이 백업은 운영 승인 전에 완료해야 합니다.
 
 ## 5. Release 및 운영 검증
@@ -123,18 +154,51 @@ CD는 SCP로 Compose와 `.deploy.env`를 덮어쓰므로 이 백업은 운영 �
 
 ## 6. 롤백
 
-먼저 이전 이미지와 설정으로 복구합니다. 같은 셸에서 4단계의 `backup_dir`을 사용하거나,
-새 셸이면 기록한 실제 백업 경로로 `backup_dir`을 설정한 뒤 실행합니다.
+먼저 이전 이미지와 설정으로 복구합니다. 4단계는 별도 Bash에서 실행되므로 변수는 현재 셸에 남지 않습니다.
+출력된 실제 백업 절대 경로를 현재 셸의 `backup_dir`에 지정한 뒤 실행합니다.
+값이 없거나 백업이 불완전하면 즉시 중단합니다. 백업 Compose 검증, 이전 이미지 Pull,
+읽기 전용 snapshot 무결성 검사가 모두 성공한 뒤에만 운영 컨테이너를 중지합니다.
 
 ```bash
-cd ~/sungsimdangbot
+bash -euo pipefail -s -- "$HOME/sungsimdangbot" "${backup_dir:-}" <<'BASH'
+deployment_dir=${1:?Deployment directory is required}
+backup_dir=${2:?Recorded backup directory is required}
+cd "$deployment_dir"
+if [[ "$backup_dir" != /* || ! -f "$backup_dir/.complete" ]]; then
+  echo "A completed backup at an absolute path is required" >&2
+  exit 1
+fi
+for file in .env .deploy.env docker-compose.yml running-image.txt bot.db; do
+  if [[ ! -s "$backup_dir/$file" ]]; then
+    printf 'Missing or empty backup file: %s\n' "$file" >&2
+    exit 1
+  fi
+done
+previous_image=$(sed -n 's/^BOT_IMAGE=//p' "$backup_dir/.deploy.env")
+if [[ ! "$previous_image" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]]; then
+  echo "Backup must contain one digest-pinned GHCR image" >&2
+  exit 1
+fi
+unset BOT_IMAGE
+docker compose --env-file "$backup_dir/.deploy.env" --file "$backup_dir/docker-compose.yml" config --quiet
+docker pull "$previous_image"
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$backup_dir/bot.db,dst=/backup.db,readonly" \
+  --entrypoint python "$previous_image" -c '
+from contextlib import closing
+import sqlite3
+
+with closing(sqlite3.connect("file:/backup.db?mode=ro&immutable=1", uri=True)) as snapshot:
+    if snapshot.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise RuntimeError("Database backup failed integrity check")
+'
 docker compose --env-file .deploy.env stop bot
 cp "$backup_dir/.env" "$backup_dir/.deploy.env" "$backup_dir/docker-compose.yml" .
 chmod 600 .env .deploy.env
-docker compose --env-file .deploy.env pull
 docker compose --env-file .deploy.env up -d
 docker compose --env-file .deploy.env ps
 docker compose --env-file .deploy.env logs --tail 100 bot
+BASH
 ```
 
 `.deploy.env`의 이전 GHCR digest, Telegram 응답과 데이터 상태를 확인합니다.
