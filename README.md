@@ -135,6 +135,7 @@ docker compose --env-file .deploy.env up -d
 - Codex 전체 초기화 예측·예고와 초기화권 발표 조회: `/codex`
 - Laftel 정보: `/laftel`
 - Spotify 노래 검색: `/spotify 곡명 또는 아티스트`
+- 채팅방에 GitHub 공개 저장소 등록: `/github add 별칭 owner/repo` 또는 `/github add 별칭 https://github.com/owner/repo`
 - 번역 RSS 수신: `/bfrss`
 - 마법의 소라고동: `마법의 소라고둥` 또는 `마법의 소라고동` 키워드 응답
 

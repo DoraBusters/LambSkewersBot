@@ -13,6 +13,7 @@ from modules.ai.chat import AIChatManager
 from modules.calculator import Calculator
 from modules.codex_reset import CodexResetService
 from modules.commute_manager import CommuteManager
+from modules.github import GitHubService
 from modules.laftel import LaftelService
 from modules.random_based import RandomBasedFeatures
 from modules.spotify import SpotifyService
@@ -47,6 +48,7 @@ class BotFeaturesHub:
         self.admin = AdminManager(bot, self.ai_chat)
         self.laftel = LaftelService(bot)
         self.spotify = SpotifyService(bot)
+        self.github = GitHubService(bot)
         self.commute = CommuteManager(bot)
         self.codex_reset = CodexResetService()
 
@@ -139,6 +141,9 @@ class BotFeaturesHub:
 
     def spotify_search_handler(self, message):
         self.spotify.search_handler(message)
+
+    def github_handler(self, message):
+        self.github.handle_command(message)
 
     # Calculator
     def calculator_handler(self, message):

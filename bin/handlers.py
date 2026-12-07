@@ -177,6 +177,11 @@ def register_handlers(bot, hub, logger):
     def handle_spotify(message):
         hub.spotify_search_handler(message)
 
+    @bot.message_handler(commands=["github"])
+    @safe_handler
+    def handle_github(message):
+        hub.github_handler(message)
+
     # Commute
     @bot.message_handler(commands=["commute"])
     @safe_handler

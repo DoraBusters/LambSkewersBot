@@ -30,6 +30,7 @@ bot_command_descriptions = {
     "ping": "봇 상태 확인",
     "laftel": "라프텔 애니 정보",
     "spotify": "Spotify 노래 검색",
+    "github": "GitHub 공개 저장소 등록",
     "bfrss": "해외 rss 번역수신",
     "commute": "출퇴근 일정 관리",
     "codex": "Codex 초기화 정보",
@@ -343,6 +344,19 @@ spotify_rate_limit_error_msg = "Spotify가 잠시 요청을 제한하고 있어�
 spotify_track_unavailable_error_msg = "곡 정보를 더 이상 불러올 수 없어요."
 spotify_unknown_artist_msg = "알 수 없는 아티스트"
 spotify_unknown_value_msg = "정보 없음"
+
+# --- GitHub ---
+
+github_help_msg = (
+    "현재 채팅방에 GitHub 공개 저장소를 등록할 수 있어요.\n"
+    "사용법 /github add <별칭> <owner/repo 또는 GitHub 주소>\n"
+    "예시 /github add 양꼬치봇 https://github.com/owner/repo"
+)
+github_registered_msg = "이 채팅방에 ‘{}’ 저장소를 등록했어요. ({})"
+github_duplicate_error_msg = "이 채팅방에 같은 별칭이나 저장소가 이미 등록되어 있어요."
+github_private_error_msg = "GitHub 공개 저장소만 등록할 수 있어요."
+github_not_found_error_msg = "저장소를 찾거나 접근할 수 없어요. 주소와 공개 여부를 확인해 주세요."
+github_lookup_error_msg = "GitHub 저장소 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
 
 # RSS feed translater message
 bfrss_help_msg = (

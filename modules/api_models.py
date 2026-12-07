@@ -246,3 +246,14 @@ class CodexResetHistoryResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     items: list[CodexResetHistoryEvent]
+
+
+# --- GitHub API ---
+
+
+class GitHubRepositoryResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+    full_name: str
+    private: bool

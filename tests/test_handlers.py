@@ -243,6 +243,15 @@ class TestHandlerDelegation:
         handlers["spotify"](msg)
         hub.spotify_search_handler.assert_called_once_with(msg)
 
+    def test_github_delegates_to_hub(self):
+        hub = MagicMock()
+        _, handlers = _capture_handlers(hub, MagicMock())
+
+        msg = make_message("/github add 양꼬치봇 example/project")
+        handlers["github"](msg)
+
+        hub.github_handler.assert_called_once_with(msg)
+
     def test_spotify_callback_delegates_to_hub(self):
         hub = MagicMock()
         logger = MagicMock()

@@ -1,6 +1,6 @@
 import os
 
-from peewee import CharField, FloatField, IntegerField, Model, SqliteDatabase
+from peewee import BigIntegerField, CharField, FloatField, IntegerField, Model, SqliteDatabase
 
 DB_PATH = os.path.join("data", "bot.db")
 
@@ -11,7 +11,7 @@ def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     db.init(DB_PATH, pragmas={"journal_mode": "wal", "foreign_keys": 1})
     db.connect(reuse_if_open=True)
-    db.create_tables([Setting, AllowedChat, PendingAction, RouletteGame, CommuteSchedule])
+    db.create_tables([Setting, AllowedChat, PendingAction, RouletteGame, CommuteSchedule, GitHubRepository])
 
 
 class BaseModel(Model):
@@ -65,3 +65,17 @@ class CommuteSchedule(BaseModel):
     class Meta:
         table_name = "commute_schedules"
         indexes = ((("user_id", "weekday"), True),)
+
+
+class GitHubRepository(BaseModel):
+    chat_id = BigIntegerField()
+    repository_alias = CharField()
+    github_repo_id = BigIntegerField()
+    full_name = CharField()
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        table_name = "github_repositories"
+        indexes = (
+            (("chat_id", "repository_alias"), True),
+            (("chat_id", "github_repo_id"), True),
+        )
