@@ -197,9 +197,6 @@ logfile.*
 .deploy.env
 .deploy.env.*
 
-# Deployment backups (environment secrets and database snapshots)
-/backups/
-
 # Visual Studio
 .vs/
 

@@ -209,12 +209,7 @@ CD는 GitHub Release publish 이벤트에서 실행됩니다.
 GitHub Actions는 full commit SHA로 고정하며 Dependabot이 `development` 대상 업데이트를 생성합니다.
 
 GHCR 이미지는 `ghcr.io/dorabusters/lambskewersbot`을 사용합니다.
-`Publish migration image` 수동 workflow는 `master`에서 `migration-<commit SHA>` 태그로
-linux/amd64·linux/arm64 이미지만 발행하고, digest를 실행 Summary와 `migration-image` Artifact에 기록합니다.
-빌드 버전은 해당 commit에서 가장 가까운 `vX.Y.Z` tag에서 읽으며, `latest`와 정식 버전 태그는 갱신하지 않습니다.
-이 workflow는 `master`에 병합된 뒤 실행할 수 있습니다.
-패키지 권한·Visibility·Pi Pull 확인과 전환·롤백 순서는
-[Organization 이전 운영 절차](docs/organization-migration.md)를 따릅니다.
+운영 배포 전 이미지 발행 검증에는 [Publish migration image](.github/workflows/publish-image.yml) 수동 workflow를 사용합니다.
 
 ## 필요한 GitHub Secrets
 
