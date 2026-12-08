@@ -212,3 +212,6 @@ data/.settings_path_migrated
 
 # macOS
 .DS_Store
+
+# aiogram migration working notes (issue #119)
+docs/aiogram-migration/
