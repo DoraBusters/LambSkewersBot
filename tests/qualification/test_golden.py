@@ -1,8 +1,8 @@
-"""Golden send records of the current (pyTelegramBotAPI) bot.
+"""Golden send records: every scenario on the current (legacy) bot and on the aiogram app.
 
-Run with UPDATE_GOLDEN=1 to (re)record golden/legacy.json from the current code.
-Without it, the current code is compared with the recording; the aiogram
-implementation will later be compared with the same file.
+golden/legacy.json is recorded from the legacy bot (UPDATE_GOLDEN=1). The aiogram
+app must produce the same canonical calls for the same scenarios, except where a
+scenario is listed in INTENDED_DIFFERENCES.
 """
 
 import os
@@ -19,6 +19,9 @@ pytestmark = pytest.mark.qualification
 GOLDEN_NAME = "legacy"
 UPDATE = os.getenv("UPDATE_GOLDEN") == "1"
 _recorded: dict = {}
+
+# Scenario -> reason the aiogram app is expected to differ from the legacy recording.
+INTENDED_DIFFERENCES: dict[str, str] = {}
 
 
 @pytest.fixture
@@ -42,23 +45,36 @@ def _write_golden_on_update():
         golden.save(GOLDEN_NAME, data)
 
 
-@pytest.mark.parametrize("name", sorted(SCENARIOS))
-def test_scenario_matches_golden(name, deterministic_world, legacy_bot, stub_server):
-    legacy_bot.start()
+def _run_scenario(name, driver, stub_server):
+    driver.start()
     stub_server.wait_for_method("getUpdates")
-    ctx = make_context(stub_server, legacy_bot.hub.ai_chat.allow_chat, lambda: legacy_bot.hub.ai_chat.provider)
-
+    ctx = make_context(stub_server, driver.hub.ai_chat.allow_chat, lambda: driver.hub.ai_chat.provider)
     try:
         SCENARIOS[name](ctx)
     finally:
         if os.getenv("QUAL_DEBUG") == "1":
             for call in golden.canonical_calls(stub_server.sent_calls()):
                 print(call)
+    return golden.canonical_calls(stub_server.sent_calls())
 
-    actual = golden.canonical_calls(stub_server.sent_calls())
+
+@pytest.mark.parametrize("name", sorted(SCENARIOS))
+def test_legacy_matches_golden(name, deterministic_world, legacy_bot, stub_server):
+    actual = _run_scenario(name, legacy_bot, stub_server)
     if UPDATE:
         _recorded[name] = actual
         return
     expected = golden.load(GOLDEN_NAME).get(name)
     assert expected is not None, f"no golden recording for {name}; run with UPDATE_GOLDEN=1"
+    assert actual == expected
+
+
+@pytest.mark.skipif(UPDATE, reason="recording golden from the legacy bot only")
+@pytest.mark.parametrize("name", sorted(SCENARIOS))
+def test_app_matches_golden(name, deterministic_world, app_bot, stub_server):
+    if name in INTENDED_DIFFERENCES:
+        pytest.skip(INTENDED_DIFFERENCES[name])
+    actual = _run_scenario(name, app_bot, stub_server)
+    expected = golden.load(GOLDEN_NAME).get(name)
+    assert expected is not None, f"no golden recording for {name}"
     assert actual == expected

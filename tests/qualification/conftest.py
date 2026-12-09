@@ -6,7 +6,7 @@ from config import config
 from modules import polling
 from modules.ai import chat as ai_chat_module
 from tests.qualification.client import MockClient
-from tests.qualification.driver import LegacyBotDriver
+from tests.qualification.driver import AppDriver, LegacyBotDriver
 from tests.qualification.stub_telegram import TOKEN, StubTelegramServer
 
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
@@ -103,5 +103,12 @@ def client(stub_server):
 @pytest.fixture
 def legacy_bot(stub_server):
     driver = LegacyBotDriver(stub_server)
+    yield driver
+    driver.stop()
+
+
+@pytest.fixture
+def app_bot(stub_server):
+    driver = AppDriver(stub_server)
     yield driver
     driver.stop()

@@ -35,7 +35,7 @@ dev = [
 fallback_version = "0.0.0"
 
 [tool.setuptools.packages.find]
-include = ["config*", "modules*", "resources*"]
+include = ["app*", "config*", "modules*", "resources*"]
 
 [tool.ruff]
 line-length = 120
@@ -54,7 +54,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["modules", "config", "resources"]
+source = ["app", "modules", "config", "resources"]
 omit = ["tests/*"]
 
 [tool.coverage.report]

@@ -1,0 +1,141 @@
+"""Qualification scenarios specific to the aiogram entry point (QT-01, 02, 06, 07)."""
+
+import threading
+
+import pytest
+
+import app.main as app_main
+from resources import strings
+from tests.qualification.client import FakeChat, FakeUser, MockClient
+
+pytestmark = pytest.mark.qualification
+
+
+def _block_coin_toss(driver, release: threading.Event, started: list):
+    """Make /coin_toss block in the legacy worker until `release` is set."""
+
+    def blocking_coin_toss():
+        started.append(threading.current_thread().name)
+        release.wait(30)
+        return "done"
+
+    driver.hub.random_based_features.coin_toss = blocking_coin_toss
+
+
+def test_pending_updates_before_start_are_all_dropped(app_bot, stub_server):
+    """QT-01 (D-10): unlike the legacy bot, no update queued while down is handled."""
+    for user_id in (1, 2, 3):
+        MockClient(stub_server, FakeUser(id=user_id), FakeChat(id=user_id)).send_text("/ping")
+
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    stub_server.wait_idle()
+
+    assert stub_server.calls_to("deleteWebhook")[0].params["drop_pending_updates"] == "true"
+    assert stub_server.calls_to("sendMessage") == []
+
+
+def test_startup_continues_when_command_registration_fails(app_bot, stub_server, client):
+    """QT-02."""
+    stub_server.fail_next("setMyCommands", status=500)
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    client.send_text("/ping")
+
+    sent = stub_server.wait_for_method("sendMessage")
+    assert sent[0].params["text"] == strings.working_msg
+
+
+def test_startup_registers_same_commands_as_legacy(app_bot, stub_server):
+    app_bot.start()
+    commands = stub_server.wait_for_method("setMyCommands")[0].params["commands"]
+    assert [(c["command"], c["description"]) for c in commands] == list(strings.bot_command_descriptions.items())
+
+
+def test_saturated_legacy_queue_rejects_with_busy_message(monkeypatch, app_bot, stub_server, client):
+    """QT-06: 2 running + 16 queued are accepted; the next one waits, then gets the busy reply."""
+    monkeypatch.setattr(app_main, "LEGACY_SATURATION_WAIT", 0.5)
+    release, started = threading.Event(), []
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _block_coin_toss(app_bot, release, started)
+
+    capacity = app_main.LEGACY_WORKERS + app_main.LEGACY_QUEUE_SIZE
+    try:
+        for _ in range(capacity + 1):
+            client.send_text("/coin_toss")
+        busy = stub_server.wait_for(
+            lambda calls: any(c.params.get("text") == strings.busy_msg for c in calls), timeout=10
+        )
+        assert len(started) == app_main.LEGACY_WORKERS  # only two ran concurrently
+    finally:
+        release.set()
+
+    done = stub_server.wait_for(
+        lambda calls: sum(c.params.get("text") == "done" for c in calls) >= capacity, timeout=15
+    )
+    busy_replies = [c for c in done if c.params.get("text") == strings.busy_msg]
+    assert len(busy_replies) == 1
+    assert "reply_parameters" in busy_replies[0].params
+    assert sum(c.params.get("text") == "done" for c in done) == capacity
+    assert len(busy) >= 1
+
+
+def test_saturated_callback_gets_alert(monkeypatch, app_bot, stub_server, client):
+    monkeypatch.setattr(app_main, "LEGACY_SATURATION_WAIT", 0.3)
+    monkeypatch.setattr(app_main, "LEGACY_QUEUE_SIZE", 0)
+    release, started = threading.Event(), []
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _block_coin_toss(app_bot, release, started)
+    try:
+        client.send_text("/coin_toss")
+        client.send_text("/coin_toss")
+        stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
+        client.press_button("coin_toss", client.bot_message(strings.start_msg))
+        alert = stub_server.wait_for(
+            lambda calls: any(c.method == "answerCallbackQuery" and c.params.get("show_alert") for c in calls),
+            timeout=5,
+        )
+    finally:
+        release.set()
+    call = next(c for c in alert if c.method == "answerCallbackQuery")
+    assert call.params["text"] == strings.busy_msg
+    assert call.params["show_alert"] == "true"
+
+
+def test_shutdown_waits_for_in_flight_then_gives_up(monkeypatch, app_bot, stub_server, client):
+    """QT-07: stop() returns within the shutdown timeout even if handlers are stuck."""
+    monkeypatch.setattr(app_main, "SHUTDOWN_TIMEOUT", 1.0)
+    release, started = threading.Event(), []
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _block_coin_toss(app_bot, release, started)
+    try:
+        for _ in range(3):
+            client.send_text("/coin_toss")
+        stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
+        stub_server.wait_idle(quiet=0.2)
+
+        elapsed = app_bot.stop()
+    finally:
+        release.set()
+
+    assert elapsed < 5
+    assert app_bot.app.unfinished_on_shutdown == 3
+
+
+def test_shutdown_lets_short_handlers_finish(monkeypatch, app_bot, stub_server, client):
+    monkeypatch.setattr(app_main, "SHUTDOWN_TIMEOUT", 5.0)
+    release, started = threading.Event(), []
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _block_coin_toss(app_bot, release, started)
+
+    client.send_text("/coin_toss")
+    stub_server.wait_for(lambda calls: len(started) == 1, timeout=5)
+    threading.Timer(0.5, release.set).start()
+    app_bot.stop()
+
+    assert app_bot.app.unfinished_on_shutdown == 0
+    assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == ["done"]

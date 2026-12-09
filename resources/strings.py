@@ -11,6 +11,9 @@ working_msg = "성심당봇이 정상 작동 중입니다."
 # Generic error message
 generic_error_msg = "요청을 처리하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
 
+# Shown when too many requests are waiting to be processed
+busy_msg = "지금 처리할 요청이 많습니다. 잠시 후 다시 시도해 주세요."
+
 # Telegram command descriptions
 bot_command_descriptions = {
     "help": "도움말",

@@ -244,7 +244,7 @@ class StubTelegramServer:
 
     def _dispatch(self, method: str, params: dict, call: ApiCall) -> web.Response:
         if method == "getMe":
-            return self._ok(self._bot_user())
+            return self._ok(self._bot_full_info())
         if method == "deleteWebhook":
             if str(params.get("drop_pending_updates", "")).lower() == "true":
                 with self._lock:
@@ -308,6 +308,25 @@ class StubTelegramServer:
     @staticmethod
     def _bot_user() -> dict:
         return {"id": BOT_ID, "is_bot": True, "first_name": "Stub", "username": BOT_USERNAME}
+
+    @classmethod
+    def _bot_full_info(cls) -> dict:
+        """getMe result. Newer clients (aiogram) require the bot capability flags."""
+        flags = (
+            "can_join_groups",
+            "can_read_all_group_messages",
+            "supports_guest_queries",
+            "supports_inline_queries",
+            "needs_inline_query_location",
+            "can_connect_to_business",
+            "has_main_web_app",
+            "has_topics_enabled",
+            "allows_users_to_create_topics",
+            "has_topic_sidebar",
+            "can_manage_bots",
+            "supports_join_request_queries",
+        )
+        return {**cls._bot_user(), **dict.fromkeys(flags, False), "can_join_groups": True}
 
     def _message_result(self, params: dict) -> dict:
         chat_id = params.get("chat_id", 0)

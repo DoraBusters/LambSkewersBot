@@ -29,6 +29,8 @@ def _timezone_env(key, default):
 
 # Telegram bot token 텔레그램 봇 토큰
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+# Telegram Bot API server base URL (empty: official api.telegram.org). Used for local/stub servers.
+TELEGRAM_API_URL = os.getenv("TELEGRAM_API_URL", "")
 # Kakao REST API token 카카오 REST API 토큰
 KAKAO_TOKEN = os.getenv("KAKAO_TOKEN")
 # OpenWeatherMap API token 오픈웨더맵 API 토큰

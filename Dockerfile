@@ -11,10 +11,10 @@ ARG VERSION=0.0.0
 
 # 의존성 레이어 (pyproject.toml 변경 시에만 재빌드)
 COPY pyproject.toml LICENSE ./
-RUN mkdir -p config modules resources bin && \
-    touch config/__init__.py modules/__init__.py resources/__init__.py bin/__init__.py && \
+RUN mkdir -p app config modules resources bin && \
+    touch app/__init__.py config/__init__.py modules/__init__.py resources/__init__.py bin/__init__.py && \
     SETUPTOOLS_SCM_PRETEND_VERSION=${VERSION} pip install --no-cache-dir . && \
-    rm -rf config modules resources bin
+    rm -rf app config modules resources bin
 
 # 소스 + 패키지 설치 레이어
 COPY . .
