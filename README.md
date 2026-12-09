@@ -191,7 +191,11 @@ CI는 GitHub Actions에서 `master`, `development`, 모든 PR에 대해 실행�
 | Job | 내용 |
 |-----|------|
 | `ci` | Python 3.11 + 3.14 matrix, ruff check, ruff format check, pytest coverage |
-| `secrets` | gitleaks secret scan |
+| `secrets` | 버전·SHA256을 고정한 Gitleaks CLI로 Push·PR의 커밋 이력 검사, 마스킹된 SARIF Artifact 생성 |
+
+Gitleaks 검사는 라이선스 키나 별도 Secret 없이 외부 Fork PR에서도 실행됩니다.
+첫 기여자의 workflow 실행에는 GitHub 정책에 따라 유지관리자의 승인이 필요할 수 있습니다.
+CLI를 갱신할 때는 `ci.yml`의 버전·SHA256과 `.pre-commit-config.yaml`의 버전을 함께 갱신합니다.
 
 CD는 GitHub Release publish 이벤트에서 실행됩니다.
 
@@ -203,6 +207,9 @@ CD는 GitHub Release publish 이벤트에서 실행됩니다.
 
 버전은 git tag가 단일 진실 공급원입니다. `pyproject.toml`은 `dynamic = ["version"]`와 `setuptools-scm`을 사용합니다.
 GitHub Actions는 full commit SHA로 고정하며 Dependabot이 `development` 대상 업데이트를 생성합니다.
+
+GHCR 이미지는 `ghcr.io/dorabusters/lambskewersbot`을 사용합니다.
+운영 배포 전 이미지 발행 검증에는 [Publish migration image](.github/workflows/publish-image.yml) 수동 workflow를 사용합니다.
 
 ## 필요한 GitHub Secrets
 
@@ -245,4 +252,4 @@ Q. 봇은 어떻게 만드나요?
 
 향후 GPL 계열 의존성을 제거한 뒤 프로젝트 라이선스를 변경할 계획입니다.
 최종 라이선스와 구현 방식은 추가 논의를 통해 결정합니다.
-진행 상황은 [관련 이슈](https://github.com/kry-p/SungsimdangBot/issues/116)를 참고하세요.
+진행 상황은 [관련 이슈](https://github.com/DoraBusters/LambSkewersBot/issues/116)를 참고하세요.

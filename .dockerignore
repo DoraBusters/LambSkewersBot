@@ -2,6 +2,8 @@
 .github
 .venv
 .env
+.deploy.env
+.deploy.env.*
 .env.example
 .pytest_cache
 .ruff_cache
