@@ -25,4 +25,6 @@ RUN SETUPTOOLS_SCM_PRETEND_VERSION=${VERSION} pip install --no-cache-dir --no-de
 # chown -R 1000:1000 ./data 실행 필요 (CD 워크플로우에서 자동 처리)
 USER bot
 
-CMD ["python", "bin/main.py"]
+# aiogram 진입점 (#119). 이전 안 된 기능은 내부에서 기존 handler로 전달된다.
+# 롤백: CMD ["python", "bin/main.py"]
+CMD ["python", "-m", "app.main"]

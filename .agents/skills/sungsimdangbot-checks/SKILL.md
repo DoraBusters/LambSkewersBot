@@ -75,7 +75,7 @@ Run the bot locally only when the user asks for it:
 3. Start the bot:
 
    ```bash
-   .venv/bin/python bin/main.py
+   .venv/bin/python -m app.main
    ```
 
 Do not leave long-running bot processes active at the end of the turn unless the user asked for that.

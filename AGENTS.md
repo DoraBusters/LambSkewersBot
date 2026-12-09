@@ -12,7 +12,9 @@ Gemini/OpenAI 기반 AI 질답을 제공한다.
 
 주요 진입점과 구조:
 
-- `bin/main.py`: 환경변수 검증, DB 초기화, JSON 마이그레이션, 봇 polling 시작
+- `app/main.py`: 진입점. 환경변수 검증, DB 초기화, JSON 마이그레이션, aiogram polling 시작
+- `app/routing.py`, `app/routers/`: aiogram으로 이전된 기능 (#119). 나머지 update는 `app/legacy/`를 거쳐 기존 handler로 전달
+- `bin/main.py`: 이전 전 pyTelegramBotAPI 진입점 (롤백용, 이전 완료 시 제거)
 - `bin/handlers.py`: 텔레그램 command, callback, message handler 등록
 - `config/config.py`: `.env`와 환경변수 로드, 외부 endpoint와 timeout 설정
 - `modules/features_hub.py`: `BotFeaturesHub`가 기능 모듈을 소유하고 handler 요청을 위임
@@ -57,7 +59,7 @@ CI와 동일한 전체 검증 순서:
 로컬 실행:
 
 ```bash
-python bin/main.py
+python -m app.main
 ```
 
 로컬 실행에는 프로젝트 루트의 `.env`가 필요하다. 최소 필수 값은 `BOT_TOKEN`이다.
@@ -103,7 +105,7 @@ CI와 동일한 전체 검증을 순서대로 실행한다.
 
 1. 프로젝트 루트에 `.env` 파일이 있는지 확인한다. 없으면 경고 후 중단
 2. 필요 시 `.venv/bin/python -m pip install -e .`로 의존성 설치
-3. `.venv/bin/python bin/main.py` 실행
+3. `.venv/bin/python -m app.main` 실행
 
 Docker local test:
 

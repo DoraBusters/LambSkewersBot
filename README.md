@@ -87,7 +87,7 @@ cp .env.example .env
 ### 2. 로컬 실행
 
 ```bash
-python bin/main.py
+python -m app.main
 ```
 
 ### Docker로 실행
