@@ -37,6 +37,7 @@ class ApiCall:
     method: str
     params: dict
     timestamp: float = field(default_factory=time.monotonic)
+    result: object = None
 
 
 @dataclass
@@ -68,6 +69,12 @@ class StubTelegramServer:
         self._updates: list[dict] = []
         self._update_ids = itertools.count(1)
         self._message_ids = itertools.count(1000)
+        # Ids for messages "sent by users"; kept per server so each scenario is reproducible.
+        self._user_message_ids = itertools.count(1)
+        self._callback_ids = itertools.count(1)
+        self._last_pushed_id = 0
+        self._last_delivered_id = 0
+        self._last_delivery_time = 0.0
         self._faults: dict[str, _Fault] = {}
         self._lock = threading.Lock()
         self._calls_changed = threading.Condition(self._lock)
@@ -126,9 +133,33 @@ class StubTelegramServer:
         with self._lock:
             update_id = next(self._update_ids)
             self._updates.append({"update_id": update_id, **update})
+            self._last_pushed_id = update_id
         if self._loop is not None:
             self._loop.call_soon_threadsafe(self._updates_event.set)
         return update_id
+
+    def next_user_message_id(self) -> int:
+        return next(self._user_message_ids)
+
+    def next_callback_id(self) -> str:
+        return str(next(self._callback_ids))
+
+    def wait_idle(self, quiet: float = 0.3, timeout: float = 10.0):
+        """Block until every pushed update was delivered to the bot and it then made no
+        API call (other than getUpdates) for `quiet` seconds."""
+        deadline = time.monotonic() + timeout
+        while True:
+            with self._lock:
+                delivered = self._last_delivered_id >= self._last_pushed_id
+                last = max(
+                    [call.timestamp for call in self.calls if call.method != "getUpdates"] + [self._last_delivery_time]
+                )
+            now = time.monotonic()
+            if delivered and now - last >= quiet:
+                return
+            if now > deadline:
+                raise TimeoutError(f"bot did not go idle within {timeout}s (all delivered: {delivered})")
+            time.sleep(0.02)
 
     def pending_update_count(self) -> int:
         with self._lock:
@@ -186,9 +217,8 @@ class StubTelegramServer:
         method = request.match_info["method"]
         params = await self._read_params(request)
 
+        call = ApiCall(method, params)
         with self._calls_changed:
-            self.calls.append(ApiCall(method, params))
-            self._calls_changed.notify_all()
             fault = self._faults.get(method)
             if fault is not None:
                 fault.remaining -= 1
@@ -196,26 +226,45 @@ class StubTelegramServer:
                     del self._faults[method]
 
         if fault is not None:
-            return self._error(fault.status, fault.description)
+            response = self._error(fault.status, fault.description)
+        elif method == "getUpdates":
+            updates = await self._get_updates(params)
+            if updates:
+                with self._lock:
+                    self._last_delivered_id = max(self._last_delivered_id, updates[-1]["update_id"])
+                    self._last_delivery_time = time.monotonic()
+            response = self._ok(updates)
+        else:
+            response = self._dispatch(method, params, call)
 
-        if method == "getUpdates":
-            return self._ok(await self._get_updates(params))
+        with self._calls_changed:
+            self.calls.append(call)
+            self._calls_changed.notify_all()
+        return response
+
+    def _dispatch(self, method: str, params: dict, call: ApiCall) -> web.Response:
         if method == "getMe":
             return self._ok(self._bot_user())
         if method == "deleteWebhook":
             if str(params.get("drop_pending_updates", "")).lower() == "true":
                 with self._lock:
                     self._updates.clear()
+                    # Dropped updates count as handled for wait_idle().
+                    self._last_delivered_id = self._last_pushed_id
             return self._ok(True)
         if method == "getFile":
             file_id = params.get("file_id", "")
             if file_id not in self.files:
                 return self._error(400, "Bad Request: invalid file_id")
             return self._ok({"file_id": file_id, "file_unique_id": file_id, "file_path": f"files/{file_id}"})
+        if method == "getChat":
+            chat_id = int(params.get("chat_id", 0))
+            return self._ok({"id": chat_id, "type": "group" if chat_id < 0 else "private", "title": f"chat {chat_id}"})
         if method in TRUE_METHODS:
             return self._ok(True)
         if method.startswith(("send", "edit")):
-            return self._ok(self._message_result(params))
+            call.result = self._message_result(params)
+            return self._ok(call.result)
         return self._error(404, f"Not Found: method {method} is not stubbed")
 
     async def _handle_file(self, request: web.Request) -> web.Response:
@@ -233,6 +282,9 @@ class StubTelegramServer:
             # Bot API semantics: return the last |offset| updates and forget every earlier one.
             # The returned updates are not confirmed (pyTelegramBotAPI skip_pending relies on this).
             with self._lock:
+                forgotten = self._updates[:offset]
+                if forgotten:
+                    self._last_delivered_id = max(self._last_delivered_id, forgotten[-1]["update_id"])
                 self._updates = self._updates[offset:]
                 return list(self._updates)
 
@@ -266,8 +318,9 @@ class StubTelegramServer:
             "chat": {"id": int(chat_id), "type": "private" if int(chat_id) > 0 else "group"},
             "from": self._bot_user(),
         }
-        if "text" in params:
-            result["text"] = params["text"]
+        for key in ("text", "caption", "reply_markup"):
+            if key in params:
+                result[key] = params[key]
         return result
 
     @staticmethod

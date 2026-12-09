@@ -1,13 +1,9 @@
 """Mock Telegram client: builds user-side updates and pushes them to the stub server."""
 
-import itertools
 import time
 from dataclasses import dataclass
 
-from tests.qualification.stub_telegram import BOT_USERNAME, StubTelegramServer
-
-_message_ids = itertools.count(1)
-_callback_ids = itertools.count(1)
+from tests.qualification.stub_telegram import BOT_ID, BOT_USERNAME, ApiCall, StubTelegramServer
 
 
 @dataclass(frozen=True)
@@ -30,6 +26,8 @@ class FakeChat:
         data = {"id": self.id, "type": self.type}
         if self.title:
             data["title"] = self.title
+        else:
+            data["first_name"] = "Tester"
         return data
 
 
@@ -52,7 +50,7 @@ class MockClient:
 
     def _message(self, **fields) -> dict:
         return {
-            "message_id": next(_message_ids),
+            "message_id": self.server.next_user_message_id(),
             "date": int(time.time()),
             "chat": self.chat.to_dict(),
             "from": self.user.to_dict(),
@@ -68,48 +66,65 @@ class MockClient:
             fields["reply_to_message"] = reply_to
         return self._message(**fields)
 
-    def photo_message(self, file_id: str, caption: str | None = None) -> dict:
+    def photo_message(self, file_id: str, caption: str | None = None, reply_to: dict | None = None) -> dict:
         fields = {"photo": [{"file_id": file_id, "file_unique_id": file_id, "width": 90, "height": 90}]}
         if caption is not None:
             fields["caption"] = caption
             entities = _command_entities(caption)
             if entities:
                 fields["caption_entities"] = entities
+        if reply_to is not None:
+            fields["reply_to_message"] = reply_to
         return self._message(**fields)
 
     def location_message(self, latitude: float, longitude: float) -> dict:
         return self._message(location={"latitude": latitude, "longitude": longitude})
 
-    @staticmethod
-    def bot_message(chat: FakeChat, text: str, message_id: int = 999) -> dict:
-        """A message previously sent by the bot (for reply_to_message / callback origin)."""
+    def bot_message(self, text: str, message_id: int = 999) -> dict:
+        """A message previously sent by the bot in this chat (reply_to_message / callback origin)."""
         return {
             "message_id": message_id,
             "date": int(time.time()),
-            "chat": chat.to_dict(),
-            "from": {"id": 100000, "is_bot": True, "first_name": "Stub", "username": BOT_USERNAME},
+            "chat": self.chat.to_dict(),
+            "from": {"id": BOT_ID, "is_bot": True, "first_name": "Stub", "username": BOT_USERNAME},
             "text": text,
         }
 
+    def from_sent(self, call: ApiCall) -> dict:
+        """Turn a recorded bot send into the message object Telegram would show users."""
+        result = dict(call.result)
+        result["from"] = {"id": BOT_ID, "is_bot": True, "first_name": "Stub", "username": BOT_USERNAME}
+        result["chat"] = self.chat.to_dict()
+        result.pop("reply_markup", None)
+        return result
+
     # --- sending (push to stub update queue) ---
 
-    def send_text(self, text: str, reply_to: dict | None = None) -> int:
-        return self.server.push_update({"message": self.text_message(text, reply_to)})
+    def send_text(self, text: str, reply_to: dict | None = None) -> dict:
+        message = self.text_message(text, reply_to)
+        self.server.push_update({"message": message})
+        return message
 
-    def send_photo(self, file_id: str, content: bytes, caption: str | None = None) -> int:
+    def send_photo(
+        self, file_id: str, content: bytes, caption: str | None = None, reply_to: dict | None = None
+    ) -> dict:
         self.server.add_file(file_id, content)
-        return self.server.push_update({"message": self.photo_message(file_id, caption)})
+        message = self.photo_message(file_id, caption, reply_to)
+        self.server.push_update({"message": message})
+        return message
 
-    def send_location(self, latitude: float, longitude: float) -> int:
-        return self.server.push_update({"message": self.location_message(latitude, longitude)})
+    def send_location(self, latitude: float, longitude: float) -> dict:
+        message = self.location_message(latitude, longitude)
+        self.server.push_update({"message": message})
+        return message
 
-    def press_button(self, data: str, origin: dict | None = None) -> int:
-        origin = origin or self.bot_message(self.chat, "menu")
+    def press_button(self, data: str, origin: dict | None = None) -> dict:
         callback = {
-            "id": str(next(_callback_ids)),
+            "id": self.server.next_callback_id(),
             "from": self.user.to_dict(),
             "chat_instance": str(self.chat.id),
-            "message": origin,
+            "message": origin or self.bot_message("menu"),
             "data": data,
         }
-        return self.server.push_update({"callback_query": callback})
+        self.server.push_update({"callback_query": callback})
+        return callback

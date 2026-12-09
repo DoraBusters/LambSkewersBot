@@ -1,0 +1,2549 @@
+{
+  "admin_allow_and_deny": [
+    {
+      "method": "getChat",
+      "params": {
+        "chat_id": "-100500"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "allow_confirm:0"
+              },
+              {
+                "text": "취소",
+                "callback_data": "allow_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "1",
+        "text": "chat -100500 (-100500)을(를) 허용 목록에 추가할까요?"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1000",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "allow_confirm:1000"
+              },
+              {
+                "text": "취소",
+                "callback_data": "allow_cancel:1000"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1000",
+        "text": "chat -100500 (-100500) 이(가) 허용 목록에 추가되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "deny_confirm:0"
+              },
+              {
+                "text": "취소",
+                "callback_data": "deny_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "2",
+        "text": "chat -100500 (-100500)을(를) 허용 목록에서 제거할까요?"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1001",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "deny_confirm:1001"
+              },
+              {
+                "text": "취소",
+                "callback_data": "deny_cancel:1001"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "2"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1001",
+        "text": "취소되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "deny_confirm:0"
+              },
+              {
+                "text": "취소",
+                "callback_data": "deny_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "3",
+        "text": "chat -100500 (-100500)을(를) 허용 목록에서 제거할까요?"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1002",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "deny_confirm:1002"
+              },
+              {
+                "text": "취소",
+                "callback_data": "deny_cancel:1002"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "3"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1002",
+        "text": "chat -100500 (-100500) 이(가) 허용 목록에서 제거되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_to_message_id": "4",
+        "text": "사용법: /allow_chat [chat_id]"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "allow_confirm:0"
+              },
+              {
+                "text": "취소",
+                "callback_data": "allow_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "5",
+        "text": "테스트방 (-100500)을(를) 허용 목록에 추가할까요?"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1004",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "확인",
+                "callback_data": "allow_confirm:1004"
+              },
+              {
+                "text": "취소",
+                "callback_data": "allow_cancel:1004"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "4"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1004",
+        "text": "취소되었습니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "5"
+      }
+    }
+  ],
+  "admin_ask_settings": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "1",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: gemini-2.5-flash\n웹 검색: 비활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1000",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Gemini (API 키 없음)",
+                "callback_data": "set_provider_unavailable:0"
+              }
+            ],
+            [
+              {
+                "text": "Openai (API 키 없음)",
+                "callback_data": "set_provider_unavailable:0"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "set_provider_cancel:0"
+              }
+            ]
+          ]
+        },
+        "text": "현재 프로바이더: gemini\n변경할 프로바이더를 선택하세요. (API 키가 없는 항목은 비활성화됩니다)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "2"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1000",
+        "text": "해당 프로바이더의 API 키가 설정되지 않았습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "2",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: gemini-2.5-flash\n웹 검색: 비활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "3"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1001",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "fake-model",
+                "callback_data": "set_model:fake-model"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "set_model_cancel:0"
+              }
+            ]
+          ]
+        },
+        "text": "현재 모델: gemini-2.5-flash\n사용할 모델을 선택해주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "4"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1001",
+        "text": "모델이 fake-model(으)로 변경되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "3",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: fake-model\n웹 검색: 비활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "5"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1002",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "활성화",
+                "callback_data": "set_search:true"
+              },
+              {
+                "text": "비활성화",
+                "callback_data": "set_search:false"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "set_search_cancel:0"
+              }
+            ]
+          ]
+        },
+        "text": "현재 웹 검색: 비활성화\n변경할 상태를 선택해주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "6"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1002",
+        "text": "웹 검색이 활성화되었습니다. AI 응답에 검색 결과가 반영됩니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "4",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: fake-model\n웹 검색: 활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "7"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1003",
+        "text": "허용된 채팅이 없습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "5",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: fake-model\n웹 검색: 활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "8"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1004",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "수정",
+                "callback_data": "set_prompt:edit"
+              },
+              {
+                "text": "초기화",
+                "callback_data": "set_prompt:clear"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "set_prompt_cancel:0"
+              }
+            ]
+          ]
+        },
+        "text": "현재 추가 지시:\n(없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "9"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1004"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "force_reply": "true",
+          "selective": "true"
+        },
+        "text": "새로운 추가 지시를 입력해주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_to_message_id": "6",
+        "text": "추가 지시가 저장되었습니다. 새 대화부터 적용됩니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "7",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: fake-model\n웹 검색: 활성화\n추가 지시: 항상 존댓말로 답해"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "10"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1007",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "수정",
+                "callback_data": "set_prompt:edit"
+              },
+              {
+                "text": "초기화",
+                "callback_data": "set_prompt:clear"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "set_prompt_cancel:0"
+              }
+            ]
+          ]
+        },
+        "text": "현재 추가 지시:\n항상 존댓말로 답해"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "11"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1007",
+        "text": "추가 지시가 초기화되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "777",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "프로바이더 변경",
+                "callback_data": "ask_settings:provider"
+              }
+            ],
+            [
+              {
+                "text": "모델 변경",
+                "callback_data": "ask_settings:model"
+              }
+            ],
+            [
+              {
+                "text": "웹 검색 설정",
+                "callback_data": "ask_settings:search"
+              }
+            ],
+            [
+              {
+                "text": "추가 지시 수정",
+                "callback_data": "ask_settings:prompt"
+              }
+            ],
+            [
+              {
+                "text": "허용 목록 보기",
+                "callback_data": "ask_settings:allowlist"
+              }
+            ],
+            [
+              {
+                "text": "취소",
+                "callback_data": "ask_settings_cancel:0"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "8",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: fake-model\n웹 검색: 활성화\n추가 지시: (없음)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "12"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "777",
+        "message_id": "1008",
+        "text": "취소되었습니다."
+      }
+    }
+  ],
+  "admin_requires_admin": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "관리자만 사용할 수 있는 명령어입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "2",
+        "text": "관리자만 사용할 수 있는 명령어입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "AI 질문 설정\n\n프로바이더: gemini\n모델: gemini-2.5-flash\n웹 검색: 비활성화\n추가 지시: (없음)"
+      }
+    }
+  ],
+  "ask_allowed": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "1",
+        "text": "질문을 입력해 주세요.\n\n예) /ask 오늘 날씨 어때?"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "2",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1001"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "entities": [
+          {
+            "type": "bold",
+            "offset": "0",
+            "length": "11"
+          }
+        ],
+        "reply_to_message_id": "2",
+        "text": "stub answer to: 안녕하세요"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "3",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1003"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "entities": [
+          {
+            "type": "bold",
+            "offset": "0",
+            "length": "11"
+          }
+        ],
+        "reply_to_message_id": "3",
+        "text": "stub answer to: 두 번째 질문"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "4",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1005"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "entities": [
+          {
+            "type": "bold",
+            "offset": "0",
+            "length": "11"
+          }
+        ],
+        "reply_to_message_id": "4",
+        "text": "stub answer to: [참조된 메시지]\n요약할 원문입니다.\n\n[질문]\n이 글 요약해줘"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "5",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1007"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "entities": [
+          {
+            "type": "bold",
+            "offset": "0",
+            "length": "11"
+          }
+        ],
+        "reply_to_message_id": "5",
+        "text": "stub answer to: 이 사진 뭐야 (image)"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "7",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1009"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "entities": [
+          {
+            "type": "bold",
+            "offset": "0",
+            "length": "11"
+          }
+        ],
+        "reply_to_message_id": "7",
+        "text": "stub answer to: 이건? (image)"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "8",
+        "text": "사진을 가져오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "9",
+        "text": "대화 기록이 초기화되었습니다."
+      }
+    }
+  ],
+  "ask_not_allowed": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "1",
+        "text": "🤔 답변 준비 중..."
+      }
+    },
+    {
+      "method": "deleteMessage",
+      "params": {
+        "chat_id": "-100500",
+        "message_id": "1000"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "1",
+        "text": "이 채팅에서는 AI 질문 기능을 사용할 수 없습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "reply_to_message_id": "2",
+        "text": "대화 기록이 초기화되었습니다."
+      }
+    }
+  ],
+  "basic_commands": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "가까운 강 수온 알림",
+                "callback_data": "get_nearby_temp"
+              },
+              {
+                "text": "선택봇",
+                "callback_data": "random_picker"
+              }
+            ],
+            [
+              {
+                "text": "러시안 룰렛 게임",
+                "callback_data": "russian_roulette"
+              },
+              {
+                "text": "동전 뒤집기",
+                "callback_data": "coin_toss"
+              }
+            ],
+            [
+              {
+                "text": "현재 위치 정보",
+                "callback_data": "geolocation"
+              }
+            ],
+            [
+              {
+                "text": "D-day",
+                "callback_data": "dday"
+              },
+              {
+                "text": "계산기",
+                "callback_data": "calc"
+              }
+            ],
+            [
+              {
+                "text": "AI 질문",
+                "callback_data": "ask"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "search"
+              },
+              {
+                "text": "나무위키 검색",
+                "callback_data": "namu"
+              }
+            ],
+            [
+              {
+                "text": "라프텔",
+                "callback_data": "laftel_menu:portal"
+              },
+              {
+                "text": "해외 RSS",
+                "callback_data": "bfrss"
+              }
+            ],
+            [
+              {
+                "text": "출퇴근 일정 관리",
+                "callback_data": "commute"
+              },
+              {
+                "text": "Codex 초기화 정보",
+                "callback_data": "codex"
+              }
+            ]
+          ]
+        },
+        "text": "성심당봇이에요! 무엇을 도와드릴까요?\n\n1. 🌡 가까운 강 수온 알림 \n2. ✅ 선택봇  \n3. 🔫 러시안 룰렛 게임 \n4. 🪙 동전뒤집기  \n5. 📍 현재 위치 정보  \n6. 📅 D-day \n7. 🧮 계산기 \n8. 🤖 AI 질문 \n9. 🔎 검색 \n10. 📚 나무위키 검색 \n\n이외에도 많은 기능이 업데이트로 추가 제공될 예정입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "가까운 강 수온 알림",
+                "callback_data": "get_nearby_temp"
+              },
+              {
+                "text": "선택봇",
+                "callback_data": "random_picker"
+              }
+            ],
+            [
+              {
+                "text": "러시안 룰렛 게임",
+                "callback_data": "russian_roulette"
+              },
+              {
+                "text": "동전 뒤집기",
+                "callback_data": "coin_toss"
+              }
+            ],
+            [
+              {
+                "text": "현재 위치 정보",
+                "callback_data": "geolocation"
+              }
+            ],
+            [
+              {
+                "text": "D-day",
+                "callback_data": "dday"
+              },
+              {
+                "text": "계산기",
+                "callback_data": "calc"
+              }
+            ],
+            [
+              {
+                "text": "AI 질문",
+                "callback_data": "ask"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "search"
+              },
+              {
+                "text": "나무위키 검색",
+                "callback_data": "namu"
+              }
+            ],
+            [
+              {
+                "text": "라프텔",
+                "callback_data": "laftel_menu:portal"
+              },
+              {
+                "text": "해외 RSS",
+                "callback_data": "bfrss"
+              }
+            ],
+            [
+              {
+                "text": "출퇴근 일정 관리",
+                "callback_data": "commute"
+              },
+              {
+                "text": "Codex 초기화 정보",
+                "callback_data": "codex"
+              }
+            ]
+          ]
+        },
+        "text": "성심당봇이에요! 무엇을 도와드릴까요?\n\n1. 🌡 가까운 강 수온 알림 \n2. ✅ 선택봇  \n3. 🔫 러시안 룰렛 게임 \n4. 🪙 동전뒤집기  \n5. 📍 현재 위치 정보  \n6. 📅 D-day \n7. 🧮 계산기 \n8. 🤖 AI 질문 \n9. 🔎 검색 \n10. 📚 나무위키 검색 \n\n이외에도 많은 기능이 업데이트로 추가 제공될 예정입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "성심당봇이 정상 작동 중입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "4",
+        "text": "사용자 ID: 4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "성심당봇이 정상 작동 중입니다."
+      }
+    }
+  ],
+  "bfrss": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "entities": [
+          {
+            "type": "text_link",
+            "offset": "33",
+            "length": "7",
+            "url": "https://news.example/1"
+          },
+          {
+            "type": "text_link",
+            "offset": "43",
+            "length": "7",
+            "url": "https://news.example/2"
+          }
+        ],
+        "reply_to_message_id": "1",
+        "text": " THE HACKER NEWS (12월 07일 오전)\n\n• 첫 번째 기사\n• 두 번째 기사"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "entities": [
+          {
+            "type": "text_link",
+            "offset": "26",
+            "length": "7",
+            "url": "https://news.example/1"
+          },
+          {
+            "type": "text_link",
+            "offset": "36",
+            "length": "7",
+            "url": "https://news.example/2"
+          }
+        ],
+        "reply_to_message_id": "2",
+        "text": " LOBSTERS (12월 07일 오전)\n\n• 첫 번째 기사\n• 두 번째 기사"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "알 수 없는 피드입니다. 도움말을 다시 읽어주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "4",
+        "text": "날짜형식이 정확하지 않습니다."
+      }
+    }
+  ],
+  "calculator": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "7"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "2",
+        "text": "0으로 나눌 수 없습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "구문 오류입니다. \n수식을 정확하게 입력했는지 확인해 주시고, 상수의 상수배인 경우 곱셈 기호(*)가 있는지 확인해 주세요."
+      }
+    }
+  ],
+  "codex": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "disable_web_page_preview": "true",
+        "parse_mode": "Markdown",
+        "reply_to_message_id": "1",
+        "text": "🎫 Codex 전체 초기화 정보\n\n• 전체 초기화 예고 (Global Reset Notice)\n  발표 시각 2026-09-26 09:07\n  [예고 원문 (Original Notice)](https://resetbeacon.com/evidence/95a0a970-fd44-4b12-a4d8-d01919074777/)\n\n• 24시간 이내 전체 초기화 확률 확인할 수 없음\n• 마지막 전체 초기화 2026-09-12 17:09\n\n🎟️ Codex 초기화권 정보 (Banked Reset)\n\n• 최근 발표 (Latest Announcement)\n  2026-09-23 03:23\n\n※ 모든 시각은 KST 기준입니다.\n※ 공식 정보가 아니므로 참고용으로만 이용해 주세요."
+      }
+    }
+  ],
+  "commute_schedule": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "출퇴근 일정 관리\n\n[현재 일정]\n• 없음\n\n[사용법]\n• /commute 등록 월화 9:00 18:00\n• /commute 삭제 월화\n• /commute 전체삭제"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "2",
+        "text": "5개 요일의 출퇴근 일정을 등록했습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "출퇴근 일정 관리\n\n[현재 일정]\n• 월 09:00~18:00\n• 화 09:00~18:00\n• 수 09:00~18:00\n• 목 09:00~18:00\n• 금 09:00~18:00\n\n[사용법]\n• /commute 등록 월화 9:00 18:00\n• /commute 삭제 월화\n• /commute 전체삭제"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "4",
+        "text": "다음 출근까지 30분 남았습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "5",
+        "text": "현재 근무 시간이 아닙니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "6",
+        "text": "1개 요일의 출퇴근 일정을 등록했습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "7",
+        "text": "일정 등록 형식이 올바르지 않습니다.\n/commute에서 다시 시도해 주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "8",
+        "text": "1개 요일의 출퇴근 일정을 삭제했습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "9",
+        "text": "등록된 출퇴근 일정을 모두 삭제했습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "10",
+        "text": "출퇴근 일정 관리 명령어가 올바르지 않습니다.\n/commute에서 사용법을 확인해 주세요."
+      }
+    }
+  ],
+  "dday": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "18일 남았습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "2",
+        "text": "그 날이 바로 오늘입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "340일 지났습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "4",
+        "text": "날짜를 잘못 입력했습니다. 확인 후 다시 입력해 주세요.\n\n예) /dday 2020 1 23"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "5",
+        "text": "날짜를 잘못 입력했습니다. 확인 후 다시 입력해 주세요.\n\n예) /dday 2020 1 23"
+      }
+    }
+  ],
+  "help_buttons": [
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🌡 가까운 강 수온 알림 도움말 \n\n명령어 형식\n없음\n\n설명\n가까운 강 온도 정보를 제공합니다. '수온'이나 '자살'이 포함된 키워드를 입력할 경우 해당 사용자와 가까운 강의 온도 정보가 제공됩니다. \n사용자 정보 등록이 필요하며, 관련 사항은 봇 운영자에게 문의해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "2"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "✅ 선택봇 도움말 \n\n명령어 형식\n/pick [단어1] [단어2] [단어3] ... [단어n]\n\n설명\n1개 이상의 단어 중 하나를 무작위로 선택합니다. 선택장애를 위한 필수 아이템!\n"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "3"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🔫 러시안 룰렛 도움말 \n\n명령어 형식\n/roulette [총 회전 수] [실탄 수]\n\n설명\n러시안 룰렛 게임입니다. 총 회전 수에는 내기에 참여할 사람 수를 입력하고, 실탄 수는 당첨될 사람 수를 입력합니다. \n장전 후 격발은 /shoot 명령어를, \n룰렛 초기화는 /flush_bullet 명령어나 /roulette 0 0를 입력해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "4"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🪙 동전 던지기 도움말 \n\n명령어 형식\n/coin_toss\n\n설명\n동전을 던진 결과를 제공합니다. 따로 입력할 사항은 없으며, 가끔 특이한 결과가 나올 수도 있습니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "5"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "📍 현재 위치 정보 도움말 \n\n명령어 형식\n/없음\n\n설명\n텔레그램의 위치 기능을 사용하여 현재 위치를 메시지로 보낸 경우 그 상세 정보를 메시지로 보냅니다.\n제공하는 정보는 주소, 경위도, 날씨입니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "6"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "📅 D-Day 도움말 \n\n명령어 형식\n/dday [연] [월] [일]\n\n설명\n입력한 날짜의 오늘 기준 D-day를 계산합니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "7"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🧮 계산기 도움말 \n\n명령어 형식\n/calc (수식)\n\n설명\n수식을 입력하면 자동으로 인식하여 결과를 반환합니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "8"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🤖 AI 질문 도움말 \n\n명령어 형식\n/ask [질문]\n\n설명\nAI에게 질문하면 답변을 제공합니다. 대화 맥락이 유지되므로 이어서 질문할 수 있습니다.\n다른 메시지에 답장하면서 /ask를 사용하면 해당 메시지를 참조하여 답변합니다.\n사진에 캡션으로 /ask를 입력하거나, 사진 메시지에 답장하면 이미지를 분석합니다.\n대화 초기화는 /clear_chat 명령어를 사용해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "9"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "🔎 검색 도움말 \n\n명령어 형식\n/search [검색어]\n\n설명\n검색어에 대한 결과를 링크와 함께 제공합니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "10"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "📚 나무위키 검색 도움말 \n\n명령어 형식\n/namu [검색어]\n\n설명\n나무위키에서 검색한 결과를 제공합니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "11"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "번역된 RSS를 보여줍니다.\n사용법: /bfrss -(피드) (YYMMDD)\n예시: /bfrss -lob 260507\n❗❗주의❗❗: 피드 옵션과 날짜옵션 사이에는 공백이 필수입니다.\n• 기본: hn (THE HACKER NEWS)\n• -lob: Lobsters\n• -reg: The Register"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "12"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "💼 출퇴근 일정 관리 도움말\n\n명령어 형식\n/commute [동작] [요일] [출근 시각] [퇴근 시각]\n\n설명\n요일별 출퇴근 일정을 등록, 조회, 삭제할 수 있습니다.\n\n예시\n• 일정 등록: /commute 등록 월화 9:00 18:00\n• 일정 삭제: /commute 삭제 월화\n• 전체 삭제: /commute 전체삭제\n\n'출근 시간'을 입력하면 현재 근무 상태 또는 다음 출근까지 남은 시간을 알려드립니다.\n'퇴근 시간'을 입력하면 퇴근까지 남은 시간을 알려드립니다."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "13"
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "disable_web_page_preview": "true",
+        "parse_mode": "Markdown",
+        "text": "🎫 Codex 초기화 정보 도움말\n\n명령어 형식\n/codex\n\n설명\n전체 초기화 예고의 발표 시각, 24시간 이내 전체 초기화 확률, 마지막 전체 초기화 시각과 초기화권의 최근 발표 시각을 보여줍니다.\n모든 시각은 KST 기준입니다.\n\n출처: [Reset Beacon](https://resetbeacon.com)"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "14"
+      }
+    }
+  ],
+  "laftel_menus": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "신작 편성표",
+                "callback_data": "laftel_menu:schedule"
+              },
+              {
+                "text": "랭킹",
+                "callback_data": "laftel_menu:ranking"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "laftel_menu:search"
+              }
+            ]
+          ]
+        },
+        "text": "라프텔 기능을 선택해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1000",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "[월]",
+                "callback_data": "laftel_schedule:mon"
+              },
+              {
+                "text": "화",
+                "callback_data": "laftel_schedule:tue"
+              },
+              {
+                "text": "수",
+                "callback_data": "laftel_schedule:wed"
+              },
+              {
+                "text": "목",
+                "callback_data": "laftel_schedule:thu"
+              },
+              {
+                "text": "금",
+                "callback_data": "laftel_schedule:fri"
+              },
+              {
+                "text": "토",
+                "callback_data": "laftel_schedule:sat"
+              },
+              {
+                "text": "일",
+                "callback_data": "laftel_schedule:sun"
+              }
+            ]
+          ]
+        },
+        "text": "*월요일 신작 편성표*\n\n*테스트 애니 A*  15+\n  액션, 판타지 \n  [보기](https://laftel.net/item/1)\n\n*테스트 애니 B*  12+\n  로맨스 \n  [보기](https://laftel.net/item/2)\n\n_(총 2개)_"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "2"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1000",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "[월]",
+                "callback_data": "laftel_schedule:mon"
+              },
+              {
+                "text": "화",
+                "callback_data": "laftel_schedule:tue"
+              },
+              {
+                "text": "수",
+                "callback_data": "laftel_schedule:wed"
+              },
+              {
+                "text": "목",
+                "callback_data": "laftel_schedule:thu"
+              },
+              {
+                "text": "금",
+                "callback_data": "laftel_schedule:fri"
+              },
+              {
+                "text": "토",
+                "callback_data": "laftel_schedule:sat"
+              },
+              {
+                "text": "일",
+                "callback_data": "laftel_schedule:sun"
+              }
+            ]
+          ]
+        },
+        "text": "*월요일 신작 편성표*\n\n*테스트 애니 A*  15+\n  액션, 판타지 \n  [보기](https://laftel.net/item/1)\n\n*테스트 애니 B*  12+\n  로맨스 \n  [보기](https://laftel.net/item/2)\n\n_(총 2개)_"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "3"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1000",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "[월]",
+                "callback_data": "laftel_schedule:mon"
+              },
+              {
+                "text": "화",
+                "callback_data": "laftel_schedule:tue"
+              },
+              {
+                "text": "수",
+                "callback_data": "laftel_schedule:wed"
+              },
+              {
+                "text": "목",
+                "callback_data": "laftel_schedule:thu"
+              },
+              {
+                "text": "금",
+                "callback_data": "laftel_schedule:fri"
+              },
+              {
+                "text": "토",
+                "callback_data": "laftel_schedule:sat"
+              },
+              {
+                "text": "일",
+                "callback_data": "laftel_schedule:sun"
+              }
+            ]
+          ]
+        },
+        "text": "*금요일 신작 편성표*\n\n*테스트 애니 C*  19+\n  스릴러 \n  [보기](https://laftel.net/item/3)\n\n_(총 1개)_"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "4"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1000",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "[월]",
+                "callback_data": "laftel_schedule:mon"
+              },
+              {
+                "text": "화",
+                "callback_data": "laftel_schedule:tue"
+              },
+              {
+                "text": "수",
+                "callback_data": "laftel_schedule:wed"
+              },
+              {
+                "text": "목",
+                "callback_data": "laftel_schedule:thu"
+              },
+              {
+                "text": "금",
+                "callback_data": "laftel_schedule:fri"
+              },
+              {
+                "text": "토",
+                "callback_data": "laftel_schedule:sat"
+              },
+              {
+                "text": "일",
+                "callback_data": "laftel_schedule:sun"
+              }
+            ]
+          ]
+        },
+        "text": "일요일에 편성된 신작이 없습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "신작 편성표",
+                "callback_data": "laftel_menu:schedule"
+              },
+              {
+                "text": "랭킹",
+                "callback_data": "laftel_menu:ranking"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "laftel_menu:search"
+              }
+            ]
+          ]
+        },
+        "text": "라프텔 기능을 선택해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "5"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1001",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "주간",
+                "callback_data": "laftel_ranking:week"
+              },
+              {
+                "text": "분기",
+                "callback_data": "laftel_ranking:quarter"
+              },
+              {
+                "text": "역대",
+                "callback_data": "laftel_ranking:history"
+              }
+            ]
+          ]
+        },
+        "text": "*주간 랭킹 Top 20*\n\n1. *테스트 애니 A*  15+\n   액션, 판타지 \n   [보기](https://laftel.net/item/1)\n\n2. *테스트 애니 B*  12+\n   로맨스 \n   [보기](https://laftel.net/item/2)\n\n_(총 2개)_"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "6"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1001",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "주간",
+                "callback_data": "laftel_ranking:week"
+              },
+              {
+                "text": "분기",
+                "callback_data": "laftel_ranking:quarter"
+              },
+              {
+                "text": "역대",
+                "callback_data": "laftel_ranking:history"
+              }
+            ]
+          ]
+        },
+        "text": "*분기 랭킹 Top 20*\n\n1. *테스트 애니 A*  15+\n   액션, 판타지 \n   [보기](https://laftel.net/item/1)\n\n2. *테스트 애니 B*  12+\n   로맨스 \n   [보기](https://laftel.net/item/2)\n\n_(총 2개)_"
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "7"
+      }
+    },
+    {
+      "method": "editMessageText",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "999",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "신작 편성표",
+                "callback_data": "laftel_menu:schedule"
+              },
+              {
+                "text": "랭킹",
+                "callback_data": "laftel_menu:ranking"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "laftel_menu:search"
+              }
+            ]
+          ]
+        },
+        "text": "라프텔 기능을 선택해 주세요."
+      }
+    }
+  ],
+  "laftel_search": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "신작 편성표",
+                "callback_data": "laftel_menu:schedule"
+              },
+              {
+                "text": "랭킹",
+                "callback_data": "laftel_menu:ranking"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "laftel_menu:search"
+              }
+            ]
+          ]
+        },
+        "text": "라프텔 기능을 선택해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "editMessageReplyMarkup",
+      "params": {
+        "chat_id": "4242",
+        "message_id": "1000"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "force_reply": "true",
+          "selective": "true"
+        },
+        "text": "검색할 키워드를 입력해 주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "parse_mode": "Markdown",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "다시 검색",
+                "callback_data": "laftel_menu:search"
+              },
+              {
+                "text": "포털로",
+                "callback_data": "laftel_menu:portal"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "2",
+        "text": "*\"테스트\" 검색 결과*\n\n1. *테스트 애니 A*  15+\n   액션, 판타지 \n   [보기](https://laftel.net/item/1)\n\n_(총 1개)_"
+      }
+    }
+  ],
+  "location_weather": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "위도 : 36.3276, 경도 : 127.4273\n대전 중구 은행동\n\n날씨 맑음, 기온 7°C, 체감온도 5°C, 습도 55%"
+      }
+    }
+  ],
+  "ordinary_message_keywords": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "현재 한강 수온은 7.3 도입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "2",
+        "text": "응"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "3",
+        "text": "등록된 출퇴근 일정이 없습니다. 쉬었음 청년!"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "4",
+        "text": "등록된 출퇴근 일정이 없습니다. 쉬었음 청년!"
+      }
+    }
+  ],
+  "random_commands": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "짜장"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "올바르게 입력되지 않았어요. 다시 확인해 주세요.\n\n예) /pick 튀김소보로 부추빵 모카번"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "동전뒤집기 결과 : 뒷면"
+      }
+    }
+  ],
+  "roulette_game": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "/roulette 명령어를 사용해 먼저 장전해 주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "3발이 장전되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "이번 격발 결과는 실탄입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "이번 격발 결과는 공포탄입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "이번 격발 결과는 공포탄입니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "실탄 수가 총 회전 수보다 많습니다. 확인 후 다시 입력해 주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "명령어를 형식에 맞게 입력해 주세요.\n\n예) /roulette 7 3"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "2발이 장전되었습니다."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "약실을 비웠습니다. 사용하려면 다시 장전해주세요."
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "-100500",
+        "text": "/roulette 명령어를 사용해 먼저 장전해 주세요."
+      }
+    }
+  ],
+  "spotify": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_to_message_id": "1",
+        "text": "Spotify 노래 검색 도움말\n\n명령어 형식\n/spotify [곡명 또는 아티스트]\n\n설명\n검색 결과에서 곡을 선택하면 앨범 정보와 Spotify 링크를 보여줍니다."
+      }
+    },
+    {
+      "method": "sendChatAction",
+      "params": {
+        "action": "typing",
+        "chat_id": "4242"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "disable_web_page_preview": "true",
+        "parse_mode": "HTML",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "1. Stub Song — Stub Artist",
+                "callback_data": "spotify_track:AAAAAAAAAAAAAAAAAAAAAA"
+              }
+            ]
+          ]
+        },
+        "reply_to_message_id": "2",
+        "text": "Spotify 검색 결과: <b>stub song</b>\n\n1. <a href=\"https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA\">Stub Song — Stub Artist · 2026</a>\n\n상세 정보를 볼 곡을 선택해 주세요."
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "1"
+      }
+    },
+    {
+      "method": "sendPhoto",
+      "params": {
+        "caption": "<b>🎵 Stub Song</b>\n👤 Stub Artist\n💿 Stub Album\n📅 2026-01-01\n⏱ 3:21",
+        "chat_id": "4242",
+        "parse_mode": "HTML",
+        "photo": "https://i.scdn.co/image/stub",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "Spotify에서 열기",
+                "url": "https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "answerCallbackQuery",
+      "params": {
+        "callback_query_id": "2"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "text": "곡 정보를 더 이상 불러올 수 없어요."
+      }
+    }
+  ],
+  "unknown_and_plain_text": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "가까운 강 수온 알림",
+                "callback_data": "get_nearby_temp"
+              },
+              {
+                "text": "선택봇",
+                "callback_data": "random_picker"
+              }
+            ],
+            [
+              {
+                "text": "러시안 룰렛 게임",
+                "callback_data": "russian_roulette"
+              },
+              {
+                "text": "동전 뒤집기",
+                "callback_data": "coin_toss"
+              }
+            ],
+            [
+              {
+                "text": "현재 위치 정보",
+                "callback_data": "geolocation"
+              }
+            ],
+            [
+              {
+                "text": "D-day",
+                "callback_data": "dday"
+              },
+              {
+                "text": "계산기",
+                "callback_data": "calc"
+              }
+            ],
+            [
+              {
+                "text": "AI 질문",
+                "callback_data": "ask"
+              }
+            ],
+            [
+              {
+                "text": "검색",
+                "callback_data": "search"
+              },
+              {
+                "text": "나무위키 검색",
+                "callback_data": "namu"
+              }
+            ],
+            [
+              {
+                "text": "라프텔",
+                "callback_data": "laftel_menu:portal"
+              },
+              {
+                "text": "해외 RSS",
+                "callback_data": "bfrss"
+              }
+            ],
+            [
+              {
+                "text": "출퇴근 일정 관리",
+                "callback_data": "commute"
+              },
+              {
+                "text": "Codex 초기화 정보",
+                "callback_data": "codex"
+              }
+            ]
+          ]
+        },
+        "text": "성심당봇이에요! 무엇을 도와드릴까요?\n\n1. 🌡 가까운 강 수온 알림 \n2. ✅ 선택봇  \n3. 🔫 러시안 룰렛 게임 \n4. 🪙 동전뒤집기  \n5. 📍 현재 위치 정보  \n6. 📅 D-day \n7. 🧮 계산기 \n8. 🤖 AI 질문 \n9. 🔎 검색 \n10. 📚 나무위키 검색 \n\n이외에도 많은 기능이 업데이트로 추가 제공될 예정입니다."
+      }
+    }
+  ],
+  "web_search": [
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "parse_mode": "Markdown",
+        "reply_to_message_id": "1",
+        "text": "검색 결과입니다.\n\n*성심당 튀김소보로*\n대전 성심당의 대표 메뉴\n[더 보기](https://namu.wiki/w/%EC%84%B1%EC%8B%AC%EB%8B%B9)\n\n*두 번째 결과*\n설명\n[더 보기](https://example.com/second)\n\n"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "parse_mode": "Markdown",
+        "reply_to_message_id": "2",
+        "text": "[성심당 - 나무위키](https://namu.wiki/w/%EC%84%B1%EC%8B%AC%EB%8B%B9)\n\n대전 성심당의 대표 메뉴"
+      }
+    },
+    {
+      "method": "sendMessage",
+      "params": {
+        "chat_id": "4242",
+        "parse_mode": "Markdown",
+        "reply_to_message_id": "3",
+        "text": "'없는문서' 문서를 찾지 못했습니다. 이 문서를 찾으셨나요?\n\n[성심당 튀김소보로](https://namu.wiki/w/%EC%84%B1%EC%8B%AC%EB%8B%B9)\n\n대전 성심당의 대표 메뉴"
+      }
+    }
+  ]
+}
