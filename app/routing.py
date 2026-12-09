@@ -7,8 +7,10 @@ Rolling back is removing them again (redeploy).
 
 from aiogram.types import Update
 
+from app.routers import ping
+
 # Commands (without "/" and "@bot") handled by app.routers.
-MIGRATED_COMMANDS: frozenset[str] = frozenset()
+MIGRATED_COMMANDS: frozenset[str] = ping.COMMANDS
 
 # callback_data values, or prefixes before ":", handled by app.routers.
 MIGRATED_CALLBACK_PREFIXES: frozenset[str] = frozenset()

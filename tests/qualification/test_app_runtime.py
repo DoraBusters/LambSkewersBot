@@ -139,3 +139,34 @@ def test_shutdown_lets_short_handlers_finish(monkeypatch, app_bot, stub_server, 
 
     assert app_bot.app.unfinished_on_shutdown == 0
     assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == ["done"]
+
+
+def test_ping_is_answered_by_aiogram_even_when_legacy_is_saturated(monkeypatch, app_bot, stub_server, client):
+    """/ping runs on the migrated path: it does not wait behind blocked legacy workers."""
+    monkeypatch.setattr(app_main, "LEGACY_QUEUE_SIZE", 0)
+    release, started = threading.Event(), []
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _block_coin_toss(app_bot, release, started)
+    try:
+        client.send_text("/coin_toss")
+        client.send_text("/coin_toss")
+        stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
+        client.send_text("/ping")
+        sent = stub_server.wait_for(
+            lambda calls: any(c.params.get("text") == strings.working_msg for c in calls), timeout=3
+        )
+        assert not any(c.params.get("text") == "done" for c in sent)
+    finally:
+        release.set()
+
+
+def test_ping_for_another_bot_is_ignored(app_bot, stub_server, client):
+    """D-18: the legacy bot answered '/ping@other_bot'; the aiogram one does not."""
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    client.send_text("/ping@other_bot")
+    client.send_text("/ping@stub_test_bot")
+    stub_server.wait_idle()
+
+    assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == [strings.working_msg]

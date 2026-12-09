@@ -67,8 +67,8 @@ def test_other_update_types_stay_legacy():
     assert not routing.is_migrated(edited_message_update(), COMMANDS, PREFIXES)
 
 
-def test_nothing_is_migrated_yet():
-    """Stage 2 base: everything still runs on the legacy implementation."""
-    assert routing.MIGRATED_COMMANDS == frozenset()
+def test_currently_migrated_features():
+    assert routing.MIGRATED_COMMANDS == frozenset({"ping"})
     assert routing.MIGRATED_CALLBACK_PREFIXES == frozenset()
-    assert not routing.is_migrated(message_update("/ping"))
+    assert routing.is_migrated(message_update("/ping"))
+    assert not routing.is_migrated(message_update("/coin_toss"))
