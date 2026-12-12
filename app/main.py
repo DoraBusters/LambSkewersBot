@@ -29,6 +29,9 @@ LEGACY_QUEUE_SIZE = 16
 LEGACY_SATURATION_WAIT = 5.0
 SHUTDOWN_TIMEOUT = 8.0
 POLLING_TIMEOUT = 20
+# Must be explicit: aiogram would otherwise request only types that have an aiogram handler,
+# and Telegram would stop delivering the rest (e.g. buttons still handled by the legacy side).
+ALLOWED_UPDATES = ["message", "callback_query"]
 
 
 class RoutingGate(BaseMiddleware):
@@ -37,12 +40,25 @@ class RoutingGate(BaseMiddleware):
 
     def __init__(self, executor: LegacyExecutor):
         self.executor = executor
+        self._running: set[asyncio.Task] = set()
 
     async def __call__(self, handler, event: Update, data):
-        if routing.is_migrated(event):
+        if not routing.is_migrated(event):
+            await self.executor.submit(event)
+            return None
+        task = asyncio.current_task()
+        self._running.add(task)
+        try:
             return await handler(event, data)
-        await self.executor.submit(event)
-        return None
+        finally:
+            self._running.discard(task)
+
+    async def wait_running(self, timeout: float) -> int:
+        """Wait for migrated handlers still running; return how many did not finish."""
+        if not self._running:
+            return 0
+        _, not_done = await asyncio.wait(set(self._running), timeout=timeout)
+        return len(not_done)
 
 
 class BotApp:
@@ -52,6 +68,7 @@ class BotApp:
         self.bot: Bot | None = None
         self.dispatcher: Dispatcher | None = None
         self.executor: LegacyExecutor | None = None
+        self.gate: RoutingGate | None = None
         self.legacy: LegacyRuntime | None = None
         self.unfinished_on_shutdown: int | None = None
 
@@ -71,7 +88,8 @@ class BotApp:
         )
 
         self.dispatcher = Dispatcher()
-        self.dispatcher.update.outer_middleware(RoutingGate(self.executor))
+        self.gate = RoutingGate(self.executor)
+        self.dispatcher.update.outer_middleware(self.gate)
         self.dispatcher.include_router(build_router())
         self.dispatcher.startup.register(self._on_startup)
         self.dispatcher.shutdown.register(self._on_shutdown)
@@ -83,6 +101,7 @@ class BotApp:
         await self.dispatcher.start_polling(
             self.bot,
             polling_timeout=POLLING_TIMEOUT,
+            allowed_updates=ALLOWED_UPDATES,
             handle_signals=handle_signals,
             close_bot_session=True,
         )
@@ -109,8 +128,14 @@ class BotApp:
         logger.log_info("Bot instance is running (aiogram)")
 
     async def _on_shutdown(self):
-        logger.log_info("Shutting down: waiting for in-flight legacy updates...")
-        self.unfinished_on_shutdown = await self.executor.shutdown(SHUTDOWN_TIMEOUT)
+        logger.log_info("Shutting down: waiting for in-flight updates...")
+        # Both sides share one time budget; bot sessions are closed only after this hook.
+        unfinished_legacy, unfinished_migrated = await asyncio.gather(
+            self.executor.shutdown(SHUTDOWN_TIMEOUT), self.gate.wait_running(SHUTDOWN_TIMEOUT)
+        )
+        if unfinished_migrated:
+            logger.log_error(f"Shut down with {unfinished_migrated} unfinished migrated update(s).")
+        self.unfinished_on_shutdown = unfinished_legacy + unfinished_migrated
 
     async def _notify_busy(self, update: Update):
         if update.message is not None:

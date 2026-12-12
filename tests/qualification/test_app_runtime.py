@@ -1,5 +1,6 @@
 """Qualification scenarios specific to the aiogram entry point (QT-01, 02, 06, 07)."""
 
+import asyncio
 import threading
 
 import pytest
@@ -169,4 +170,33 @@ def test_ping_for_another_bot_is_ignored(app_bot, stub_server, client):
     client.send_text("/ping@stub_test_bot")
     stub_server.wait_idle()
 
+    assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == [strings.working_msg]
+
+
+def test_requests_every_update_type_the_bot_handles(app_bot, stub_server):
+    """Telegram only delivers requested types; buttons must arrive even without an aiogram callback handler."""
+    app_bot.start()
+    polled = stub_server.wait_for_method("getUpdates")
+    assert polled[0].params["allowed_updates"] == ["message", "callback_query"]
+
+
+def test_shutdown_waits_for_migrated_handlers(monkeypatch, app_bot, stub_server, client):
+    """A migrated reply in progress is sent before the bot session is closed."""
+    started = threading.Event()
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    real_call = type(app_bot.app.bot).__call__
+
+    async def slow_call(self, method, request_timeout=None):
+        if type(method).__name__ == "SendMessage":
+            started.set()
+            await asyncio.sleep(0.5)
+        return await real_call(self, method, request_timeout)
+
+    monkeypatch.setattr(type(app_bot.app.bot), "__call__", slow_call)
+    client.send_text("/ping")
+    assert started.wait(5)
+    app_bot.stop()
+
+    assert app_bot.app.unfinished_on_shutdown == 0
     assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == [strings.working_msg]
