@@ -18,7 +18,9 @@ def _block_clear_chat(driver, release: threading.Event, started: list):
     def blocking_clear_chat(message):
         started.append(threading.current_thread().name)
         release.wait(30)
-        driver.hub.bot.send_message(message.chat.id, "done")
+        # A worker abandoned by shutdown outlives its test; its sends would reach the next test's stub.
+        if driver.app.unfinished_on_shutdown is None:
+            driver.hub.bot.send_message(message.chat.id, "done")
 
     driver.hub.clear_chat_handler = blocking_clear_chat
 
