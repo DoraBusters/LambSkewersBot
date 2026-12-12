@@ -13,6 +13,7 @@ from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand, ReplyParameters, Update
 
 from app import routing
+from app.blocking import WorkLimiter
 from app.legacy.executor import LegacyExecutor
 from app.legacy.runtime import LegacyRuntime, configure_api_url
 from app.routers import build_router
@@ -27,7 +28,12 @@ logger = log.Logger()
 LEGACY_WORKERS = 2
 LEGACY_QUEUE_SIZE = 16
 LEGACY_SATURATION_WAIT = 5.0
+# /ask: the bot runs on a Raspberry Pi; keep the two concurrent AI calls the legacy workers allowed.
+ASK_RUNNING = 2
+ASK_WAITING = 16
 SHUTDOWN_TIMEOUT = 8.0
+# After SHUTDOWN_TIMEOUT, time for cancelled handlers to clean up. Total stays under docker stop's 10 s.
+SHUTDOWN_CLEANUP_TIMEOUT = 1.0
 POLLING_TIMEOUT = 20
 # Must be explicit: aiogram would otherwise request only types that have an aiogram handler,
 # and Telegram would stop delivering the rest (e.g. buttons still handled by the legacy side).
@@ -54,10 +60,14 @@ class RoutingGate(BaseMiddleware):
             self._running.discard(task)
 
     async def wait_running(self, timeout: float) -> int:
-        """Wait for migrated handlers still running; return how many did not finish."""
+        """Wait for migrated handlers still running, then cancel them; return how many did not finish."""
         if not self._running:
             return 0
         _, not_done = await asyncio.wait(set(self._running), timeout=timeout)
+        if not_done:
+            for task in not_done:
+                task.cancel()
+            await asyncio.wait(not_done, timeout=SHUTDOWN_CLEANUP_TIMEOUT)
         return len(not_done)
 
 
@@ -87,7 +97,11 @@ class BotApp:
             on_rejected=self._notify_busy,
         )
 
-        self.dispatcher = Dispatcher()
+        self.dispatcher = Dispatcher(
+            # Shared with the legacy side: admin settings and /clear_chat still run there.
+            ai_chat=self.legacy.hub.ai_chat,
+            ask_limiter=WorkLimiter(running=ASK_RUNNING, waiting=ASK_WAITING),
+        )
         self.gate = RoutingGate(self.executor)
         self.dispatcher.update.outer_middleware(self.gate)
         self.dispatcher.include_router(build_router())

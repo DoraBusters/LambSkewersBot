@@ -11,9 +11,9 @@ logger = log.Logger()
 
 def safe_handler(func):
     @wraps(func)
-    async def wrapper(message: Message):
+    async def wrapper(message: Message, **kwargs):
         try:
-            return await func(message)
+            return await func(message, **kwargs)
         except Exception:
             logger.log_error(f"Handler {func.__name__} failed for message: {message.text}")
             try:

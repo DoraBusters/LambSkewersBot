@@ -7,10 +7,12 @@ Rolling back is removing them again (redeploy).
 
 from aiogram.types import Update
 
-from app.routers import calculator, dday, help, ping, random_based
+from app.routers import ask, calculator, dday, help, ping, random_based
 
 # Commands (without "/" and "@bot") handled by app.routers.
-MIGRATED_COMMANDS = ping.COMMANDS | help.COMMANDS | random_based.COMMANDS | calculator.COMMANDS | dday.COMMANDS
+MIGRATED_COMMANDS = (
+    ping.COMMANDS | help.COMMANDS | random_based.COMMANDS | calculator.COMMANDS | dday.COMMANDS | ask.COMMANDS
+)
 
 MIGRATED_CALLBACKS = help.CALLBACKS
 # Only whole callback namespaces belong here. Help buttons match exact data.

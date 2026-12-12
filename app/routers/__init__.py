@@ -3,7 +3,7 @@ commands and callbacks to app.routing in the same change."""
 
 from aiogram import Router
 
-from app.routers import calculator, dday, help, ping, random_based
+from app.routers import ask, calculator, dday, help, ping, random_based
 
 
 def build_router() -> Router:
@@ -13,4 +13,5 @@ def build_router() -> Router:
     router.include_router(random_based.build_router())
     router.include_router(calculator.build_router())
     router.include_router(dday.build_router())
+    router.include_router(ask.build_router())
     return router

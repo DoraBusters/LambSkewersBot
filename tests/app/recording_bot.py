@@ -31,10 +31,10 @@ class RecordingBot(Bot):
         return None
 
 
-async def feed(update, bot=None):
+async def feed(update, bot=None, **dependencies):
     if bot is None:
         bot = RecordingBot()
-    dispatcher = Dispatcher()
+    dispatcher = Dispatcher(**dependencies)
     dispatcher.include_router(build_router())
     await dispatcher.feed_update(bot, update)
     return bot.requests

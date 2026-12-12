@@ -82,6 +82,7 @@ def test_currently_migrated_features():
         "flush_bullet",
         "calc",
         "dday",
+        "ask",
     }
     assert routing.MIGRATED_CALLBACK_PREFIXES == frozenset()
     assert routing.MIGRATED_CALLBACKS == QUERY_STRINGS.keys()
@@ -89,6 +90,8 @@ def test_currently_migrated_features():
         assert routing.is_migrated(message_update(f"/{command}"))
         assert routing.is_migrated(message_update(f"/{command}@other_bot"))
     assert not routing.is_migrated(message_update("/clear_chat"))
+    assert not routing.is_migrated(message_update("/ask_settings"))
+    assert routing.is_migrated(message_update(caption="/ask 1", photo=True))
     for key in QUERY_STRINGS:
         assert routing.is_migrated(callback_update(key))
         assert not routing.is_migrated(callback_update(f"{key}:unknown"))
@@ -99,5 +102,7 @@ def test_currently_migrated_features():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("command", sorted(routing.MIGRATED_COMMANDS))
 async def test_command_routers_ignore_captions_and_other_bots(command):
-    assert await feed(message_update(caption=f"/{command} 1", photo=True)) == []
+    if command != "ask":  # /ask is the one command that also works as a photo caption
+        assert await feed(message_update(caption=f"/{command} 1", photo=True)) == []
+    assert await feed(message_update(caption=f"/{command}@other_bot 1", photo=True)) == []
     assert await feed(message_update(f"/{command}@other_bot 1")) == []

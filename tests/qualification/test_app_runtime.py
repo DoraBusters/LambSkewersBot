@@ -202,3 +202,50 @@ def test_shutdown_waits_for_migrated_handlers(monkeypatch, app_bot, stub_server,
 
     assert app_bot.app.unfinished_on_shutdown == 0
     assert [c.params["text"] for c in stub_server.calls_to("sendMessage")] == [strings.working_msg]
+
+
+def _allow_slow_ask(driver, client, delay):
+    driver.hub.ai_chat.allow_chat(client.chat.id)
+    driver.hub.ai_chat.provider.delay = delay
+
+
+def test_slow_asks_do_not_delay_other_commands(app_bot, stub_server, client):
+    """QT-09: two AI calls in progress used to occupy both legacy workers."""
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _allow_slow_ask(app_bot, client, 3)
+    client.send_text("/ask 하나")
+    client.send_text("/ask 둘")
+    stub_server.wait_for(
+        lambda calls: sum(c.params.get("text") == strings.ask_waiting_msg for c in calls) == 2, timeout=3
+    )
+    client.send_text("/ask 셋")  # waits for a slot
+    client.send_text("/ping")
+    client.send_text("/clear_chat")  # legacy side
+
+    calls = stub_server.wait_for(
+        lambda calls: {strings.working_msg, strings.ask_clear_msg} <= {c.params.get("text") for c in calls}, timeout=2
+    )
+    texts = [c.params.get("text") for c in calls]
+    assert texts.count(strings.ask_waiting_msg) == 2
+    assert not any("stub answer" in (text or "") for text in texts)
+    stub_server.wait_for(
+        lambda calls: sum("stub answer" in (c.params.get("text") or "") for c in calls) == 3, timeout=10
+    )
+
+
+def test_shutdown_removes_waiting_message_of_unfinished_ask(monkeypatch, app_bot, stub_server, client):
+    monkeypatch.setattr(app_main, "SHUTDOWN_TIMEOUT", 0.5)
+    app_bot.start()
+    stub_server.wait_for_method("getUpdates")
+    _allow_slow_ask(app_bot, client, 6)
+    client.send_text("/ask 오래 걸리는 질문")
+    stub_server.wait_for_method("sendMessage")
+
+    elapsed = app_bot.stop()
+
+    assert elapsed < 3
+    assert app_bot.app.unfinished_on_shutdown == 1
+    (waiting,) = stub_server.calls_to("sendMessage")
+    (deleted,) = stub_server.calls_to("deleteMessage")
+    assert int(deleted.params["message_id"]) == waiting.result["message_id"]
