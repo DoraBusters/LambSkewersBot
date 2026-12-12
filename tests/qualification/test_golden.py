@@ -10,6 +10,7 @@ import os
 import pytest
 
 from config import config
+from resources import strings
 from tests.qualification import golden
 from tests.qualification.fakes import RSSF_STUB_URL, FakeHttp, freeze_clock, seed_random
 from tests.qualification.scenarios import ADMIN_USER_ID, SCENARIOS, make_context
@@ -20,8 +21,16 @@ GOLDEN_NAME = "legacy"
 UPDATE = os.getenv("UPDATE_GOLDEN") == "1"
 _recorded: dict = {}
 
-# Scenario -> reason the aiogram app is expected to differ from the legacy recording.
-INTENDED_DIFFERENCES: dict[str, str] = {}
+
+def _without_start_for_other_bot(expected):
+    # /start@other_bot is the final input in this scenario.
+    *earlier, start = expected
+    assert start["method"] == "sendMessage"
+    assert start["params"]["text"] == strings.start_msg
+    return earlier
+
+
+INTENDED_DIFFERENCES = {"unknown_and_plain_text": _without_start_for_other_bot}
 
 
 @pytest.fixture
@@ -72,9 +81,9 @@ def test_legacy_matches_golden(name, deterministic_world, legacy_bot, stub_serve
 @pytest.mark.skipif(UPDATE, reason="recording golden from the legacy bot only")
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
 def test_app_matches_golden(name, deterministic_world, app_bot, stub_server):
-    if name in INTENDED_DIFFERENCES:
-        pytest.skip(INTENDED_DIFFERENCES[name])
     actual = _run_scenario(name, app_bot, stub_server)
     expected = golden.load(GOLDEN_NAME).get(name)
     assert expected is not None, f"no golden recording for {name}"
+    if name in INTENDED_DIFFERENCES:
+        expected = INTENDED_DIFFERENCES[name](expected)
     assert actual == expected

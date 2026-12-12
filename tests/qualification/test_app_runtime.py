@@ -11,15 +11,15 @@ from tests.qualification.client import FakeChat, FakeUser, MockClient
 pytestmark = pytest.mark.qualification
 
 
-def _block_coin_toss(driver, release: threading.Event, started: list):
-    """Make /coin_toss block in the legacy worker until `release` is set."""
+def _block_clear_chat(driver, release: threading.Event, started: list):
+    """Make /clear_chat block in the legacy worker until `release` is set."""
 
-    def blocking_coin_toss():
+    def blocking_clear_chat(message):
         started.append(threading.current_thread().name)
         release.wait(30)
-        return "done"
+        driver.hub.bot.send_message(message.chat.id, "done")
 
-    driver.hub.random_based_features.coin_toss = blocking_coin_toss
+    driver.hub.clear_chat_handler = blocking_clear_chat
 
 
 def test_pending_updates_before_start_are_all_dropped(app_bot, stub_server):
@@ -58,12 +58,12 @@ def test_saturated_legacy_queue_rejects_with_busy_message(monkeypatch, app_bot, 
     release, started = threading.Event(), []
     app_bot.start()
     stub_server.wait_for_method("getUpdates")
-    _block_coin_toss(app_bot, release, started)
+    _block_clear_chat(app_bot, release, started)
 
     capacity = app_main.LEGACY_WORKERS + app_main.LEGACY_QUEUE_SIZE
     try:
         for _ in range(capacity + 1):
-            client.send_text("/coin_toss")
+            client.send_text("/clear_chat")
         busy = stub_server.wait_for(
             lambda calls: any(c.params.get("text") == strings.busy_msg for c in calls), timeout=10
         )
@@ -87,12 +87,12 @@ def test_saturated_callback_gets_alert(monkeypatch, app_bot, stub_server, client
     release, started = threading.Event(), []
     app_bot.start()
     stub_server.wait_for_method("getUpdates")
-    _block_coin_toss(app_bot, release, started)
+    _block_clear_chat(app_bot, release, started)
     try:
-        client.send_text("/coin_toss")
-        client.send_text("/coin_toss")
+        client.send_text("/clear_chat")
+        client.send_text("/clear_chat")
         stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
-        client.press_button("coin_toss", client.bot_message(strings.start_msg))
+        client.press_button("laftel_menu:portal", client.bot_message(strings.start_msg))
         alert = stub_server.wait_for(
             lambda calls: any(c.method == "answerCallbackQuery" and c.params.get("show_alert") for c in calls),
             timeout=5,
@@ -110,10 +110,10 @@ def test_shutdown_waits_for_in_flight_then_gives_up(monkeypatch, app_bot, stub_s
     release, started = threading.Event(), []
     app_bot.start()
     stub_server.wait_for_method("getUpdates")
-    _block_coin_toss(app_bot, release, started)
+    _block_clear_chat(app_bot, release, started)
     try:
         for _ in range(3):
-            client.send_text("/coin_toss")
+            client.send_text("/clear_chat")
         stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
         stub_server.wait_idle(quiet=0.2)
 
@@ -130,9 +130,9 @@ def test_shutdown_lets_short_handlers_finish(monkeypatch, app_bot, stub_server, 
     release, started = threading.Event(), []
     app_bot.start()
     stub_server.wait_for_method("getUpdates")
-    _block_coin_toss(app_bot, release, started)
+    _block_clear_chat(app_bot, release, started)
 
-    client.send_text("/coin_toss")
+    client.send_text("/clear_chat")
     stub_server.wait_for(lambda calls: len(started) == 1, timeout=5)
     threading.Timer(0.5, release.set).start()
     app_bot.stop()
@@ -147,10 +147,10 @@ def test_ping_is_answered_by_aiogram_even_when_legacy_is_saturated(monkeypatch, 
     release, started = threading.Event(), []
     app_bot.start()
     stub_server.wait_for_method("getUpdates")
-    _block_coin_toss(app_bot, release, started)
+    _block_clear_chat(app_bot, release, started)
     try:
-        client.send_text("/coin_toss")
-        client.send_text("/coin_toss")
+        client.send_text("/clear_chat")
+        client.send_text("/clear_chat")
         stub_server.wait_for(lambda calls: len(started) == 2, timeout=5)
         client.send_text("/ping")
         sent = stub_server.wait_for(

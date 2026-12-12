@@ -1,18 +1,19 @@
 """Decides whether an update is handled by the new aiogram implementation or the legacy one.
 
 Every update goes to exactly one side. A feature moves to the new side by adding
-its commands / callback prefixes here, in the same change that adds its router.
+its commands and callbacks here, in the same change that adds its router.
 Rolling back is removing them again (redeploy).
 """
 
 from aiogram.types import Update
 
-from app.routers import ping
+from app.routers import calculator, dday, help, ping, random_based
 
 # Commands (without "/" and "@bot") handled by app.routers.
-MIGRATED_COMMANDS: frozenset[str] = ping.COMMANDS
+MIGRATED_COMMANDS = ping.COMMANDS | help.COMMANDS | random_based.COMMANDS | calculator.COMMANDS | dday.COMMANDS
 
-# callback_data values, or prefixes before ":", handled by app.routers.
+MIGRATED_CALLBACKS = help.CALLBACKS
+# Only whole callback namespaces belong here. Help buttons match exact data.
 MIGRATED_CALLBACK_PREFIXES: frozenset[str] = frozenset()
 
 
@@ -33,10 +34,12 @@ def is_migrated(
     update: Update,
     commands: frozenset[str] = MIGRATED_COMMANDS,
     callback_prefixes: frozenset[str] = MIGRATED_CALLBACK_PREFIXES,
+    callbacks: frozenset[str] = MIGRATED_CALLBACKS,
 ) -> bool:
     if update.message is not None:
         message = update.message
         return command_name(message.text or message.caption) in commands
     if update.callback_query is not None:
-        return callback_key(update.callback_query.data) in callback_prefixes
+        data = update.callback_query.data
+        return data in callbacks or callback_key(data) in callback_prefixes
     return False

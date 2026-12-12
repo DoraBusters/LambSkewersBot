@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 import requests
 
+from app.routers import dday
 from modules import codex_reset, commute_manager, features_hub, laftel, random_based, web_based
 from tests.test_codex_reset import _forecast_response, _history_response
 from tests.test_laftel import SAMPLE_SCHEDULE
@@ -143,7 +144,7 @@ def freeze_clock(monkeypatch):
     shim = types.ModuleType("datetime")
     shim.__dict__.update(real_datetime.__dict__)
     shim.datetime = _FrozenDatetime
-    for module in (features_hub, commute_manager, laftel, web_based):
+    for module in (features_hub, dday, commute_manager, laftel, web_based):
         monkeypatch.setattr(module, "datetime", shim)
     # codex_reset does `from datetime import datetime`.
     monkeypatch.setattr(codex_reset, "datetime", _FrozenDatetime)

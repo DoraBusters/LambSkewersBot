@@ -6,8 +6,12 @@ USER = {"id": 42, "is_bot": False, "first_name": "Tester", "language_code": "ko"
 CHAT = {"id": 42, "type": "private", "first_name": "Tester"}
 
 
-def message_update(text=None, *, caption=None, photo=False, reply_to=None, entities=None, update_id=1) -> Update:
-    message = {"message_id": 10, "date": 1765000000, "chat": CHAT, "from": USER}
+def message_update(
+    text=None, *, caption=None, photo=False, reply_to=None, entities=None, chat=CHAT, thread_id=None, update_id=1
+) -> Update:
+    message = {"message_id": 10, "date": 1765000000, "chat": chat, "from": USER}
+    if thread_id is not None:
+        message.update(message_thread_id=thread_id, is_topic_message=True)
     if text is not None:
         message["text"] = text
     if caption is not None:
