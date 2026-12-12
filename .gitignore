@@ -194,6 +194,8 @@ logfile.*
 
 # Environment
 .env
+.deploy.env
+.deploy.env.*
 
 # Visual Studio
 .vs/
