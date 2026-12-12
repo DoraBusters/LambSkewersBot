@@ -75,6 +75,7 @@ class StubTelegramServer:
         self._last_pushed_id = 0
         self._last_delivered_id = 0
         self._last_delivery_time = 0.0
+        self._allowed_updates: list[str] = []
         self._faults: dict[str, _Fault] = {}
         self._lock = threading.Lock()
         self._calls_changed = threading.Condition(self._lock)
@@ -273,7 +274,19 @@ class StubTelegramServer:
             return web.Response(status=404)
         return web.Response(body=self.files[file_id])
 
+    def _drop_disallowed(self):
+        """Like Telegram, never deliver update types outside allowed_updates (empty: all). Needs the lock."""
+        if not self._allowed_updates:
+            return
+        kept = [update for update in self._updates if any(kind in update for kind in self._allowed_updates)]
+        if len(kept) != len(self._updates):
+            self._last_delivered_id = max(self._last_delivered_id, self._updates[-1]["update_id"])
+            self._updates = kept
+
     async def _get_updates(self, params: dict) -> list[dict]:
+        if params.get("allowed_updates") is not None:
+            # Bot API semantics: the setting persists until another list is given.
+            self._allowed_updates = params["allowed_updates"]
         offset = int(params.get("offset", 0) or 0)
         limit = int(params.get("limit", 100) or 100)
         timeout = min(float(params.get("timeout", 0) or 0), self.long_poll_cap)
@@ -291,6 +304,7 @@ class StubTelegramServer:
         with self._lock:
             # Requesting an offset confirms every earlier update.
             self._updates = [update for update in self._updates if update["update_id"] >= offset]
+            self._drop_disallowed()
             if self._updates:
                 return self._updates[:limit]
             self._updates_event.clear()
@@ -301,6 +315,7 @@ class StubTelegramServer:
             except TimeoutError:
                 return []
         with self._lock:
+            self._drop_disallowed()
             return self._updates[:limit]
 
     # --- response builders ---

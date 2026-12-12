@@ -89,6 +89,12 @@ class LegacyExecutor:
             await self._notify_rejected(update)
             return False
 
+        if not self._accepting:
+            # Shutdown started while waiting for a slot; the workers are already stopping.
+            self._slots.release()
+            logger.log_error("Legacy executor is not accepting updates; dropped one.")
+            return False
+
         loop = asyncio.get_running_loop()
         future = loop.create_future()
         self._pending.add(future)

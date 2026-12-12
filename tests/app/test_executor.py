@@ -194,6 +194,22 @@ async def test_submit_after_shutdown_is_refused():
     assert process.started == []
 
 
+async def test_update_waiting_for_a_slot_is_dropped_when_shutdown_starts():
+    process = BlockingProcess()
+    executor = _executor(process, workers=1, queue_size=0, saturation_wait=5)
+    assert await executor.submit("a")
+    waiting = asyncio.create_task(executor.submit("b"))
+    await asyncio.sleep(0.05)
+
+    shutdown = asyncio.create_task(executor.shutdown(2))
+    await asyncio.sleep(0.05)
+    process.release.set()
+
+    assert await shutdown == 0
+    assert await waiting is False
+    assert process.finished == ["a"]
+
+
 async def test_submit_before_start_is_refused():
     process = BlockingProcess(block=False)
     executor = LegacyExecutor(process)
