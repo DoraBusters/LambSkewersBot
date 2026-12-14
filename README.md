@@ -1,12 +1,11 @@
-# 성심당봇
+# 양꼬치봇
 
 <p>
     <img src="https://img.shields.io/badge/Python%203.11%2B-%233776AB?style=flat-square&logo=python&logoColor=white"/>&nbsp
     <img src="https://img.shields.io/badge/Telegram%20Bot-%2326A5E4?style=flat-square&logo=telegram&logoColor=white"/>&nbsp
 </p>
 
-텔레그램 이용자에게 편의기능을 제공하기 위한 봇, 성심당봇입니다.<br>
-이 봇은 성심당과는 관계가 없습니다.
+텔레그램 이용자에게 편의기능을 제공하기 위한 봇, 양꼬치봇입니다.
 
 ## 요구사항
 
@@ -70,7 +69,7 @@ tests/
   conftest.py                # pytest fixture, 임시 DB, singleton reset
 ```
 
-에이전트 작업 규칙은 `AGENTS.md`를 기준으로 합니다. Codex 반복 검증 workflow는 `.agents/skills/sungsimdangbot-checks`에, 구현 workflow는 `.agents/skills/sungsimdangbot-development`에, git/PR/release workflow는 `.agents/skills/sungsimdangbot-git`에 있습니다. Claude Code 호환 문서는 `CLAUDE.md`와 `.claude/`에 있습니다.
+에이전트 작업 규칙은 `AGENTS.md`를 기준으로 합니다. Codex 반복 검증 workflow는 `.agents/skills/lambskewersbot-checks`에, 구현 workflow는 `.agents/skills/lambskewersbot-development`에, git/PR/release workflow는 `.agents/skills/lambskewersbot-git`에 있습니다. Claude Code 호환 문서는 `CLAUDE.md`와 `.claude/`에 있습니다.
 
 ## 실행 방법
 
@@ -95,10 +94,10 @@ python bin/main.py
 로컬 테스트용 이미지는 직접 빌드해서 실행합니다.
 
 ```bash
-docker build -t sungsimdangbot:local .
-docker run -d --name sungsimdangbot --env-file .env -v "$(pwd)/data:/app/data" sungsimdangbot:local
-docker logs sungsimdangbot --tail 10
-docker rm -f sungsimdangbot
+docker build -t lambskewersbot:local .
+docker run -d --name lambskewersbot --env-file .env -v "$(pwd)/data:/app/data" lambskewersbot:local
+docker logs lambskewersbot --tail 10
+docker rm -f lambskewersbot
 ```
 
 `docker-compose.yml`은 GHCR production 이미지를 pull하는 배포용 설정입니다.
