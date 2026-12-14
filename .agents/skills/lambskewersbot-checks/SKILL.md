@@ -1,9 +1,9 @@
 ---
-name: sungsimdangbot-checks
-description: Use when working in the SungsimdangBot repository to run or explain lint, format, test, CI-equivalent check, local bot run, local Docker run, dependency synchronization, or PR-ready verification workflows. Do not use for feature implementation details except verification.
+name: lambskewersbot-checks
+description: Use when working in the LambSkewersBot repository to run or explain lint, format, test, CI-equivalent check, local bot run, local Docker run, dependency synchronization, or PR-ready verification workflows. Do not use for feature implementation details except verification.
 ---
 
-# SungsimdangBot Checks
+# LambSkewersBot Checks
 
 Use this skill for repeatable verification and local execution workflows. Treat `AGENTS.md` as the always-on repository rules.
 
@@ -87,17 +87,17 @@ Use Docker for local container verification only when requested.
 `docker-compose.yml` pulls the GHCR production image, so local testing should build a local image first:
 
 ```bash
-docker build -t sungsimdangbot:local .
-docker run -d --name sungsimdangbot --env-file .env -v "$(pwd)/data:/app/data" sungsimdangbot:local
-docker logs sungsimdangbot --tail 10
-docker rm -f sungsimdangbot
+docker build -t lambskewersbot:local .
+docker run -d --name lambskewersbot --env-file .env -v "$(pwd)/data:/app/data" lambskewersbot:local
+docker logs lambskewersbot --tail 10
+docker rm -f lambskewersbot
 ```
 
 Rules:
 
 - Confirm `.env` exists before running the container.
 - Mount `./data:/app/data` so SQLite data is persistent.
-- If a container named `sungsimdangbot` already exists, ask before removing it unless the user explicitly requested cleanup.
+- If a container named `lambskewersbot` already exists, ask before removing it unless the user explicitly requested cleanup.
 - Local builds default to version `0.0.0`; pass `--build-arg VERSION=X.Y.Z` only when a specific version is needed.
 
 ## Docs-only Verification

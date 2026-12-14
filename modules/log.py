@@ -3,7 +3,7 @@ import logging.handlers
 import os
 
 LOG_DIRECTORY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "log")
-_HANDLER_KIND_ATTRIBUTE = "_sungsimdangbot_handler_kind"
+_HANDLER_KIND_ATTRIBUTE = "_lambskewersbot_handler_kind"
 _STREAM_HANDLER_KIND = "stream"
 _TIMED_FILE_HANDLER_KIND = "timed_file"
 

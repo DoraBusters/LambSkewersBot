@@ -1,11 +1,11 @@
 ---
-name: sungsimdangbot-development
-description: Use when implementing, reviewing, or documenting SungsimdangBot repository changes to Telegram bot handlers, feature managers, user-facing strings, AI providers/settings, database models/migrations, external API models, tests, README, .env.example, AGENTS.md, Claude compatibility guidance, or Codex skills. Do not use for verification-only requests.
+name: lambskewersbot-development
+description: Use when implementing, reviewing, or documenting LambSkewersBot repository changes to Telegram bot handlers, feature managers, user-facing strings, AI providers/settings, database models/migrations, external API models, tests, README, .env.example, AGENTS.md, Claude compatibility guidance, or Codex skills. Do not use for verification-only requests.
 ---
 
-# SungsimdangBot Development
+# LambSkewersBot Development
 
-Use this skill for code and documentation changes in the SungsimdangBot repository. Treat `AGENTS.md` as the always-on repository rules and pair this with `$sungsimdangbot-checks` for verification.
+Use this skill for code and documentation changes in the LambSkewersBot repository. Treat `AGENTS.md` as the always-on repository rules and pair this with `$lambskewersbot-checks` for verification.
 
 ## Start
 
@@ -70,4 +70,4 @@ Use this skill for code and documentation changes in the SungsimdangBot reposito
 
 ## Finish
 
-Use `$sungsimdangbot-checks` for the narrowest useful verification before reporting completion. Use `$sungsimdangbot-git` when asked to commit, draft a PR, or prepare release/deployment work. Include changed files, verification results, and remaining risks in the final report.
+Use `$lambskewersbot-checks` for the narrowest useful verification before reporting completion. Use `$lambskewersbot-git` when asked to commit, draft a PR, or prepare release/deployment work. Include changed files, verification results, and remaining risks in the final report.

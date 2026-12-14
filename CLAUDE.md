@@ -1,4 +1,4 @@
-# SungsimdangBot Claude Code Guide
+# LambSkewersBot Claude Code Guide
 
 이 리포지토리의 공통 에이전트 작업 규칙은 `AGENTS.md`가 단일 진실 공급원이다.
 Claude Code에서 작업할 때도 먼저 `AGENTS.md`를 따른다.

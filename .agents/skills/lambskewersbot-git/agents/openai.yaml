@@ -1,0 +1,4 @@
+interface:
+  display_name: "LambSkewersBot Git"
+  short_description: "Commit, PR, release, and deployment"
+  default_prompt: "Use $lambskewersbot-git to commit or prepare PR and release work."

@@ -1,12 +1,12 @@
-# SungsimdangBot Agent Guide
+# LambSkewersBot Agent Guide
 
 이 문서는 Codex와 Claude Code 등 코딩 에이전트가 공유하는 프로젝트 작업 규칙이다.
 도구별 파일이 있어도 프로젝트 전반 규칙은 이 파일을 우선한다.
-반복 검증 workflow는 Codex skill `.agents/skills/sungsimdangbot-checks`에, 구현 workflow는 `.agents/skills/sungsimdangbot-development`에, git/PR/release workflow는 `.agents/skills/sungsimdangbot-git`에 정의되어 있다.
+반복 검증 workflow는 Codex skill `.agents/skills/lambskewersbot-checks`에, 구현 workflow는 `.agents/skills/lambskewersbot-development`에, git/PR/release workflow는 `.agents/skills/lambskewersbot-git`에 정의되어 있다.
 
 ## Project Overview
 
-SungsimdangBot은 pyTelegramBotAPI 기반 텔레그램 봇이다. 계산기, 랜덤 선택, 동전 던지기,
+LambSkewersBot은 pyTelegramBotAPI 기반 텔레그램 봇이다. 계산기, 랜덤 선택, 동전 던지기,
 러시안 룰렛, 한강 수온, 위치 기반 날씨/주소, 검색, D-day, Laftel/Spotify 조회, RSS 번역 수신,
 Gemini/OpenAI 기반 AI 질답을 제공한다.
 
@@ -65,9 +65,9 @@ python bin/main.py
 ## Shared Command Recipes
 
 이 섹션은 항상 자동으로 읽혀야 하는 기본 명령 레시피다.
-Codex에서 반복 검증 workflow가 필요하면 `$sungsimdangbot-checks` skill을 사용한다.
-기능 구현, handler, AI provider, DB, 외부 API 모델 변경에는 `$sungsimdangbot-development` skill을 사용한다.
-commit, PR, release, deployment workflow에는 `$sungsimdangbot-git` skill을 사용한다.
+Codex에서 반복 검증 workflow가 필요하면 `$lambskewersbot-checks` skill을 사용한다.
+기능 구현, handler, AI provider, DB, 외부 API 모델 변경에는 `$lambskewersbot-development` skill을 사용한다.
+commit, PR, release, deployment workflow에는 `$lambskewersbot-git` skill을 사용한다.
 
 ### lint
 
@@ -108,10 +108,10 @@ CI와 동일한 전체 검증을 순서대로 실행한다.
 Docker local test:
 
 ```bash
-docker build -t sungsimdangbot:local .
-docker run -d --name sungsimdangbot --env-file .env -v "$(pwd)/data:/app/data" sungsimdangbot:local
-docker logs sungsimdangbot --tail 10
-docker rm -f sungsimdangbot
+docker build -t lambskewersbot:local .
+docker run -d --name lambskewersbot --env-file .env -v "$(pwd)/data:/app/data" lambskewersbot:local
+docker logs lambskewersbot --tail 10
+docker rm -f lambskewersbot
 ```
 
 `docker-compose.yml`은 GHCR production 이미지를 pull하는 용도다. 로컬 테스트는 직접 build한 이미지를 사용한다.
@@ -194,7 +194,7 @@ docker rm -f sungsimdangbot
 - 변경 범위는 요청에 맞게 좁게 유지한다. 무관한 리팩터링은 별도 요청이 없으면 하지 않는다.
 - 비밀 값, `.env`, `data/bot.db`, log 파일은 커밋하지 않는다.
 - 검증 명령을 실행한 뒤 결과를 요약한다. 실행하지 못한 검증은 이유를 분명히 적는다.
-- Codex에서 lint/test/check/run 같은 반복 검증 workflow를 수행할 때는 가능한 `$sungsimdangbot-checks` skill을 사용한다.
-- Codex에서 기능 구현, handler, AI provider, DB, 외부 API 모델 변경을 수행할 때는 가능한 `$sungsimdangbot-development` skill을 사용한다.
-- Codex에서 commit, PR, release, deployment workflow를 수행할 때는 가능한 `$sungsimdangbot-git` skill을 사용한다.
+- Codex에서 lint/test/check/run 같은 반복 검증 workflow를 수행할 때는 가능한 `$lambskewersbot-checks` skill을 사용한다.
+- Codex에서 기능 구현, handler, AI provider, DB, 외부 API 모델 변경을 수행할 때는 가능한 `$lambskewersbot-development` skill을 사용한다.
+- Codex에서 commit, PR, release, deployment workflow를 수행할 때는 가능한 `$lambskewersbot-git` skill을 사용한다.
 - 외부 API, GitHub Actions, Codex 동작처럼 현재성이 중요한 사실은 최신 공식 문서나 실제 파일로 확인한다.

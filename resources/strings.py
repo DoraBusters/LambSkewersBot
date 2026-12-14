@@ -6,7 +6,7 @@ import telebot
 # Main strings
 
 # Message for checking bot status
-working_msg = "성심당봇이 정상 작동 중입니다."
+working_msg = "양꼬치봇이 정상 작동 중입니다."
 
 # Generic error message
 generic_error_msg = "요청을 처리하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
@@ -37,7 +37,7 @@ bot_command_descriptions = {
 
 # Guideline message
 start_msg = (
-    "성심당봇이에요! 무엇을 도와드릴까요?\n\n"
+    "양꼬치봇이에요! 무엇을 도와드릴까요?\n\n"
     "1. 🌡 가까운 강 수온 알림 \n"
     "2. ✅ 선택봇  \n"
     "3. 🔫 러시안 룰렛 게임 \n"
