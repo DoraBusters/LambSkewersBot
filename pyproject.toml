@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sungsimdangbot"
+name = "lambskewersbot"
 description = "Telegram bot with various utility features"
 license = "GPL-2.0-only"
 license-files = ["LICENSE"]

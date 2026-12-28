@@ -1,11 +1,11 @@
 ---
-name: sungsimdangbot-git
-description: Use when working in the SungsimdangBot repository on branches, commits, commit message formatting, PR drafts, PR creation, release planning, deployment flow, or GitHub release commands. Do not use for code implementation or verification-only requests.
+name: lambskewersbot-git
+description: Use when working in the LambSkewersBot repository on branches, commits, commit message formatting, PR drafts, PR creation, release planning, deployment flow, or GitHub release commands. Do not use for code implementation or verification-only requests.
 ---
 
-# SungsimdangBot Git
+# LambSkewersBot Git
 
-Use this skill for branch, commit, PR, release, and deployment workflow tasks. Treat `AGENTS.md` as the always-on repository rules and pair this skill with `$sungsimdangbot-checks` when verification is needed.
+Use this skill for branch, commit, PR, release, and deployment workflow tasks. Treat `AGENTS.md` as the always-on repository rules and pair this skill with `$lambskewersbot-checks` when verification is needed.
 
 ## Branches
 
@@ -62,7 +62,7 @@ Before committing:
 1. Confirm staged files with `git diff --cached --name-status`.
 2. Confirm staged summary with `git diff --cached --stat`.
 3. Ensure generated, secret, `.env`, DB, and log files are not staged.
-4. Use `$sungsimdangbot-checks` for the narrowest useful verification.
+4. Use `$lambskewersbot-checks` for the narrowest useful verification.
 
 ## PR Drafts
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "LambSkewersBot Checks"
+  short_description: "Lint, test, run, Docker, and PR checks"
+  default_prompt: "Use $lambskewersbot-checks to run the right LambSkewersBot verification."
