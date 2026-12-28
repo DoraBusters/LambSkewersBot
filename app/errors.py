@@ -3,6 +3,7 @@ from functools import wraps
 import tenacity
 from aiogram.types import Message, ReplyParameters
 
+from app.blocking import SaturatedError
 from modules import log
 from resources import strings
 
@@ -14,8 +15,10 @@ def safe_handler(func):
     async def wrapper(message: Message, **kwargs):
         try:
             return await func(message, **kwargs)
-        except Exception:
-            logger.log_error(f"Handler {func.__name__} failed for message: {message.text}")
+        except Exception as exc:
+            busy = isinstance(exc, SaturatedError)
+            if not busy:
+                logger.log_error(f"Handler {func.__name__} failed for message: {message.text}")
             try:
                 async for attempt in tenacity.AsyncRetrying(
                     stop=tenacity.stop_after_attempt(3),
@@ -24,7 +27,7 @@ def safe_handler(func):
                     with attempt:
                         await message.bot.send_message(
                             message.chat.id,
-                            strings.generic_error_msg,
+                            strings.busy_msg if busy else strings.generic_error_msg,
                             reply_parameters=ReplyParameters(message_id=message.message_id),
                         )
             except tenacity.RetryError:

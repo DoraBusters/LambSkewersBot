@@ -51,10 +51,11 @@ class AskBot(RecordingBot):
 
 async def ask(update, answer=("답변입니다",), bot=None, limiter=None):
     bot = bot or AskBot()
-    ai_chat = SimpleNamespace(ask=Mock(side_effect=answer if isinstance(answer, Exception) else None))
-    ai_chat.ask.return_value = list(answer) if not isinstance(answer, Exception) else None
-    await feed(update, bot, ai_chat=ai_chat, ask_limiter=limiter or WorkLimiter(2, 16))
-    return bot, ai_chat.ask
+    generate = Mock(side_effect=answer if isinstance(answer, Exception) else None)
+    ai_chat = SimpleNamespace(check_access=Mock(return_value=None), ask_authorized=generate)
+    ai_chat.ask_authorized.return_value = list(answer) if not isinstance(answer, Exception) else None
+    await feed(update, bot, ai_chat=ai_chat, work_limiter=limiter or WorkLimiter(2, 16))
+    return bot, ai_chat.ask_authorized
 
 
 async def test_question_flow():
@@ -125,11 +126,11 @@ async def test_at_most_two_run_and_the_overflow_is_told_to_retry():
         return ["끝"]
 
     bot = AskBot()
-    ai_chat = SimpleNamespace(ask=slow)
+    ai_chat = SimpleNamespace(check_access=lambda *_: None, ask_authorized=slow)
     tasks = []
     for index in range(4):
-        update = message_update(f"/ask {index}")
-        tasks.append(asyncio.create_task(feed(update, bot, ai_chat=ai_chat, ask_limiter=limiter)))
+        update = message_update(f"/ask {index}", chat={**CHAT, "id": 42 + index})
+        tasks.append(asyncio.create_task(feed(update, bot, ai_chat=ai_chat, work_limiter=limiter)))
         await asyncio.sleep(0.05)
     assert started == ["0", "1"]
     assert bot.texts == [strings.ask_waiting_msg] * 2 + [strings.busy_msg]

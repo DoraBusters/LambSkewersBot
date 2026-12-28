@@ -13,10 +13,11 @@ from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand, ReplyParameters, Update
 
 from app import routing
-from app.blocking import WorkLimiter
+from app.blocking import SaturatedError, WorkLimiter
 from app.legacy.executor import LegacyExecutor
 from app.legacy.runtime import LegacyRuntime, configure_api_url
 from app.routers import build_router
+from bin.main import CLEANUP_INTERVAL
 from config import config
 from modules import log
 from modules.database import init_db
@@ -25,10 +26,10 @@ from resources import strings
 
 logger = log.Logger()
 
-LEGACY_WORKERS = 2
-LEGACY_QUEUE_SIZE = 16
+SYNC_WORKERS = 2
+SYNC_QUEUE_SIZE = 16
 LEGACY_SATURATION_WAIT = 5.0
-# /ask: the bot runs on a Raspberry Pi; keep the two concurrent AI calls the legacy workers allowed.
+ASYNC_RUNNING = 3
 ASK_RUNNING = 2
 ASK_WAITING = 16
 SHUTDOWN_TIMEOUT = 8.0
@@ -46,9 +47,12 @@ class RoutingGate(BaseMiddleware):
 
     def __init__(self, executor: LegacyExecutor):
         self.executor = executor
+        self._closed = False
         self._running: set[asyncio.Task] = set()
 
     async def __call__(self, handler, event: Update, data):
+        if self._closed:
+            return None
         if not routing.is_migrated(event):
             await self.executor.submit(event)
             return None
@@ -58,6 +62,9 @@ class RoutingGate(BaseMiddleware):
             return await handler(event, data)
         finally:
             self._running.discard(task)
+
+    def close(self):
+        self._closed = True
 
     async def wait_running(self, timeout: float) -> int:
         """Wait for migrated handlers still running, then cancel them; return how many did not finish."""
@@ -78,6 +85,7 @@ class BotApp:
         self.bot: Bot | None = None
         self.dispatcher: Dispatcher | None = None
         self.executor: LegacyExecutor | None = None
+        self.limiter = WorkLimiter(running=ASYNC_RUNNING, waiting=ASK_WAITING, ai_limit=ASK_RUNNING)
         self.gate: RoutingGate | None = None
         self.legacy: LegacyRuntime | None = None
         self.unfinished_on_shutdown: int | None = None
@@ -91,8 +99,8 @@ class BotApp:
 
         self.executor = LegacyExecutor(
             self.legacy.process,
-            workers=LEGACY_WORKERS,
-            queue_size=LEGACY_QUEUE_SIZE,
+            workers=SYNC_WORKERS,
+            queue_size=SYNC_QUEUE_SIZE,
             saturation_wait=LEGACY_SATURATION_WAIT,
             on_rejected=self._notify_busy,
         )
@@ -100,7 +108,8 @@ class BotApp:
         self.dispatcher = Dispatcher(
             # Shared with the legacy side: admin settings and /clear_chat still run there.
             ai_chat=self.legacy.hub.ai_chat,
-            ask_limiter=WorkLimiter(running=ASK_RUNNING, waiting=ASK_WAITING),
+            work_limiter=self.limiter,
+            sync_executor=self.executor,
         )
         self.gate = RoutingGate(self.executor)
         self.dispatcher.update.outer_middleware(self.gate)
@@ -138,18 +147,33 @@ class BotApp:
         except Exception:
             logger.log_error(f"set_my_commands failed at startup:\n{traceback.format_exc()}")
         self.executor.start()
-        self.legacy.start_background_tasks()
+        self._cleanup = asyncio.create_task(self._periodic_cleanup())
         logger.log_info("Bot instance is running (aiogram)")
+
+    async def _periodic_cleanup(self):
+        while True:
+            await asyncio.sleep(CLEANUP_INTERVAL)
+            try:
+                await self.executor.run(self.legacy.hub.ai_chat.cleanup_expired)
+            except SaturatedError:
+                logger.log_info("Skipping session cleanup: sync workers busy.")
+            except Exception:
+                logger.log_error(f"Session cleanup failed:\n{traceback.format_exc()}")
 
     async def _on_shutdown(self):
         logger.log_info("Shutting down: waiting for in-flight updates...")
         # Both sides share one time budget; bot sessions are closed only after this hook.
-        unfinished_legacy, unfinished_migrated = await asyncio.gather(
+        self.gate.close()
+        self.limiter.close()
+        self.executor.close()
+        self._cleanup.cancel()
+        await asyncio.gather(self._cleanup, return_exceptions=True)
+        unfinished_sync, unfinished_migrated = await asyncio.gather(
             self.executor.shutdown(SHUTDOWN_TIMEOUT), self.gate.wait_running(SHUTDOWN_TIMEOUT)
         )
         if unfinished_migrated:
             logger.log_error(f"Shut down with {unfinished_migrated} unfinished migrated update(s).")
-        self.unfinished_on_shutdown = unfinished_legacy + unfinished_migrated
+        self.unfinished_on_shutdown = unfinished_sync + unfinished_migrated
 
     async def _notify_busy(self, update: Update):
         if update.message is not None:

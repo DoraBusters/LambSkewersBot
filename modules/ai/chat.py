@@ -59,14 +59,28 @@ class AIChatManager:
     # --- Public API ---
 
     def ask(self, chat_id, user_id, question, language_code, context=None, image=None):
+        rejection = self.check_access(chat_id, user_id)
+        if rejection is not None:
+            return [rejection]
+        return self.ask_authorized(chat_id, user_id, question, language_code, context, image)
+
+    def check_access(self, chat_id, user_id) -> str | None:
+        """Keep the DB read and rate-limit reservation together on the sync worker."""
         try:
             with self._lock:
                 if not self.is_chat_allowed(chat_id):
-                    return [strings.ask_not_allowed_msg]
+                    return strings.ask_not_allowed_msg
                 if not self.check_rate_limit(chat_id, user_id):
-                    return [strings.ask_rate_limit_msg]
-                session_key = (chat_id, user_id)
+                    return strings.ask_rate_limit_msg
+        except Exception as e:
+            self._log_failure(e)
+            return strings.ask_error_msg
+        return None
 
+    def ask_authorized(self, chat_id, user_id, question, language_code, context=None, image=None):
+        """Generate only after check_access has accepted this request."""
+        try:
+            session_key = (chat_id, user_id)
             system_prompt = self._build_system_prompt(language_code)
             text = strings.ask_context_format.format(context=context, question=question) if context else question
             result = self.provider.ask(session_key, system_prompt, text, image)
@@ -89,25 +103,28 @@ class AIChatManager:
         except AIServerError:
             return [strings.ask_error_msg]
         except Exception as e:
-            logger.log_error(
-                build_diagnostic_event(
-                    "ai.ask.unexpected_failure",
-                    strings.ask_unexpected_log_error_msg,
-                    stage="manager",
-                    provider=type(self.provider).__name__,
-                    model=getattr(self.provider, "model", None),
-                    exception_type=type(e).__name__,
-                    exception_message=sanitize_exception_message(
-                        e,
-                        (question, context, config.OPENAI_API_KEY, config.GEMINI_API_KEY),
-                    ),
-                    traceback=sanitize_traceback(
-                        e,
-                        (question, context, config.OPENAI_API_KEY, config.GEMINI_API_KEY),
-                    ),
-                )
-            )
+            self._log_failure(e, question, context)
             return [strings.ask_error_msg]
+
+    def _log_failure(self, e, question="", context=None):
+        logger.log_error(
+            build_diagnostic_event(
+                "ai.ask.unexpected_failure",
+                strings.ask_unexpected_log_error_msg,
+                stage="manager",
+                provider=type(self.provider).__name__,
+                model=getattr(self.provider, "model", None),
+                exception_type=type(e).__name__,
+                exception_message=sanitize_exception_message(
+                    e,
+                    (question, context, config.OPENAI_API_KEY, config.GEMINI_API_KEY),
+                ),
+                traceback=sanitize_traceback(
+                    e,
+                    (question, context, config.OPENAI_API_KEY, config.GEMINI_API_KEY),
+                ),
+            )
+        )
 
     def clear_session(self, chat_id, user_id):
         self.provider.clear_session((chat_id, user_id))

@@ -3,6 +3,7 @@ import threading
 
 import pytest
 
+from app.blocking import SaturatedError
 from app.legacy.executor import LegacyExecutor
 
 pytestmark = pytest.mark.asyncio
@@ -50,7 +51,7 @@ async def test_runs_handler_in_worker_thread_off_the_loop():
     assert await executor.submit("u1")
     await _until(lambda: process.finished == ["u1"])
 
-    assert process.started[0][1].startswith("legacy-worker-")
+    assert process.started[0][1].startswith("sync-worker-")
     assert process.started[0][1] != threading.current_thread().name
     await executor.shutdown(1)
 
@@ -215,3 +216,67 @@ async def test_submit_before_start_is_refused():
     executor = LegacyExecutor(process)
 
     assert not await executor.submit("early")
+
+
+async def test_mixed_jobs_share_fifo_and_capacity():
+    process = BlockingProcess()
+    executor = _executor(process, workers=1, queue_size=2)
+    assert await executor.submit("legacy")
+    await _until(lambda: len(process.started) == 1)
+    calls = [asyncio.create_task(executor.run(process, name)) for name in ("calc", "db")]
+    await _until(lambda: executor.in_flight == 3)
+    with pytest.raises(SaturatedError):
+        await executor.run(process, "overflow")
+    process.release.set()
+    await asyncio.gather(*calls)
+    assert process.finished == ["legacy", "calc", "db"]
+    assert len({thread for _, thread in process.started}) == 1
+    assert await executor.shutdown() == 0
+
+
+async def test_expired_or_cancelled_queue_entries_never_run():
+    process = BlockingProcess()
+    executor = _executor(process, workers=1, queue_size=1, queue_timeout=0.05)
+    assert await executor.submit("legacy")
+    with pytest.raises(SaturatedError):
+        await executor.run(process, "expired")
+    task = asyncio.create_task(executor.run(process, "cancelled"))
+    await _until(lambda: executor.in_flight == 2)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    process.release.set()
+    assert await executor.shutdown() == 0
+    assert process.finished == ["legacy"]
+
+
+async def test_cancelling_caller_does_not_release_running_worker():
+    process = BlockingProcess()
+    executor = _executor(process, workers=1, queue_size=0)
+    task = asyncio.create_task(executor.run(process, "write"))
+    await _until(lambda: len(process.started) == 1)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    with pytest.raises(SaturatedError):
+        await executor.run(process, "duplicate")
+    process.release.set()
+    assert await executor.shutdown() == 0
+    assert process.finished == ["write"]
+
+
+async def test_db_job_closes_connection_even_after_failure():
+    from modules.database import AllowedChat, db
+
+    def failing_write():
+        with db.atomic():
+            AllowedChat.create(chat_id=101)
+            raise ValueError("rollback")
+
+    executor = _executor(BlockingProcess(), workers=1)
+    with pytest.raises(ValueError, match="rollback"):
+        await executor.run(failing_write)
+    assert await executor.run(db.is_closed)
+    assert await executor.run(AllowedChat.select().count) == 0
+    assert await executor.run(db.is_closed)
+    assert await executor.shutdown() == 0

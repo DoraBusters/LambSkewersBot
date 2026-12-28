@@ -1,10 +1,9 @@
-import asyncio
-
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import Message
 
 from app.errors import safe_handler
+from app.executor import SyncExecutor
 from modules.random_based import RandomBasedFeatures
 
 COMMANDS = frozenset({"pick", "coin_toss", "roulette", "shoot", "flush_bullet"})
@@ -20,20 +19,20 @@ async def handle_coin_toss(message: Message):
 
 
 @safe_handler
-async def handle_roulette(message: Message):
-    result = await asyncio.to_thread(features.russian_roulette, message.chat.id, message.text)
+async def handle_roulette(message: Message, sync_executor: SyncExecutor):
+    result = await sync_executor.run(features.russian_roulette, message.chat.id, message.text)
     await message.bot.send_message(message.chat.id, result)
 
 
 @safe_handler
-async def handle_shoot(message: Message):
-    result = await asyncio.to_thread(features.trig_bullet, message.chat.id)
+async def handle_shoot(message: Message, sync_executor: SyncExecutor):
+    result = await sync_executor.run(features.trig_bullet, message.chat.id)
     await message.bot.send_message(message.chat.id, result)
 
 
 @safe_handler
-async def handle_flush_bullet(message: Message):
-    result = await asyncio.to_thread(features.russian_roulette, message.chat.id, "roulette 0 0")
+async def handle_flush_bullet(message: Message, sync_executor: SyncExecutor):
+    result = await sync_executor.run(features.russian_roulette, message.chat.id, "roulette 0 0")
     await message.bot.send_message(message.chat.id, result)
 
 

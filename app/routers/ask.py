@@ -2,8 +2,9 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import Message, PhotoSize
 
-from app.blocking import SaturatedError, WorkLimiter, run_in_daemon_thread
+from app.blocking import WorkLimiter, run_in_daemon_thread
 from app.errors import safe_handler
+from app.executor import SyncExecutor
 from app.messaging import reply, reply_markdown
 from modules import log
 from modules.ai.chat import AIChatManager
@@ -37,7 +38,7 @@ async def _image_and_context(message: Message) -> tuple[bytes | None, str | None
     return image, source.text or source.caption
 
 
-async def _answer(message: Message, question: str, ai_chat: AIChatManager):
+async def _answer(message: Message, question: str, ai_chat: AIChatManager, sync_executor: SyncExecutor):
     try:
         image, context = await _image_and_context(message)
     except PhotoDownloadError:
@@ -46,15 +47,19 @@ async def _answer(message: Message, question: str, ai_chat: AIChatManager):
 
     waiting_message = await reply(message, strings.ask_waiting_msg)
     try:
-        chunks = await run_in_daemon_thread(
-            ai_chat.ask,
-            message.chat.id,
-            message.from_user.id,
-            question,
-            message.from_user.language_code,
-            context,
-            image,
-        )
+        rejection = await sync_executor.run(ai_chat.check_access, message.chat.id, message.from_user.id)
+        if rejection is not None:
+            chunks = [rejection]
+        else:
+            chunks = await run_in_daemon_thread(
+                ai_chat.ask_authorized,
+                message.chat.id,
+                message.from_user.id,
+                question,
+                message.from_user.language_code,
+                context,
+                image,
+            )
     finally:
         try:
             await message.bot.delete_message(waiting_message.chat.id, waiting_message.message_id)
@@ -66,18 +71,15 @@ async def _answer(message: Message, question: str, ai_chat: AIChatManager):
 
 
 @safe_handler
-async def handle_ask(message: Message, ai_chat: AIChatManager, ask_limiter: WorkLimiter):
+async def handle_ask(message: Message, ai_chat: AIChatManager, work_limiter: WorkLimiter, sync_executor: SyncExecutor):
     _, *rest = (message.text or message.caption).split(maxsplit=1)
     question = rest[0].strip() if rest else ""
     if not question:
         await reply(message, strings.ask_empty_msg)
         return
-    try:
-        # Photos are downloaded inside the slot so queued questions hold no image in memory.
-        async with ask_limiter:
-            await _answer(message, question, ai_chat)
-    except SaturatedError:
-        await reply(message, strings.busy_msg)
+    # Queue before downloading photos or occupying a worker.
+    async with work_limiter.ask((message.chat.id, message.from_user.id)):
+        await _answer(message, question, ai_chat, sync_executor)
 
 
 def build_router() -> Router:

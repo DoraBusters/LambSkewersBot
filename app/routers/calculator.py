@@ -1,10 +1,9 @@
-import asyncio
-
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import Message, ReplyParameters
 
 from app.errors import safe_handler
+from app.executor import SyncExecutor
 from modules.calculator import Calculator
 from resources import strings
 
@@ -18,12 +17,12 @@ ERROR_MESSAGES = {
 
 
 @safe_handler
-async def handle_calc(message: Message):
+async def handle_calc(message: Message, sync_executor: SyncExecutor):
     parts = message.text.split(maxsplit=1)
     if len(parts) < 2:
         return
     expression = message.text[len(parts[0]) :]
-    result = await asyncio.to_thread(calculator.operation, expression)
+    result = await sync_executor.run(calculator.operation, expression)
     await message.bot.send_message(
         message.chat.id,
         ERROR_MESSAGES.get(result, str(result)),

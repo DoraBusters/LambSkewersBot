@@ -36,8 +36,14 @@ pip install -e ".[dev]"
 ## 프로젝트 구조
 
 ```text
+app/
+  main.py                    # aiogram polling, 라우팅 및 종료 처리
+  executor.py                # 레거시·계산·DB 공용 동기 풀 (워커 2개, 대기 16건)
+  blocking.py                # 긴 비동기 작업 동시 실행 3건, 그중 AI 최대 2건
+  routers/                   # aiogram으로 전환한 명령과 버튼
+  legacy/                    # 미전환 업데이트를 TeleBot에 전달
 bin/
-  main.py                    # 엔트리포인트, DB 초기화, polling 시작
+  main.py                    # 기존 TeleBot 엔트리포인트
   handlers.py                # 텔레그램 command/callback/message handler 등록
 config/
   config.py                  # 환경변수 기반 설정

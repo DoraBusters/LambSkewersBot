@@ -2,6 +2,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.methods import GetMe
 from aiogram.types import BotFullInfo
 
+from app.executor import SyncExecutor
 from app.routers import build_router
 
 # getMe result: every required capability flag False, then the identity fields.
@@ -34,7 +35,12 @@ class RecordingBot(Bot):
 async def feed(update, bot=None, **dependencies):
     if bot is None:
         bot = RecordingBot()
-    dispatcher = Dispatcher(**dependencies)
+    executor = SyncExecutor(workers=1)
+    executor.start()
+    dispatcher = Dispatcher(sync_executor=executor, **dependencies)
     dispatcher.include_router(build_router())
-    await dispatcher.feed_update(bot, update)
+    try:
+        await dispatcher.feed_update(bot, update)
+    finally:
+        await executor.shutdown()
     return bot.requests

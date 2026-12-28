@@ -8,8 +8,56 @@ from app.blocking import SaturatedError, WorkLimiter, run_in_daemon_thread
 pytestmark = pytest.mark.asyncio
 
 
+async def test_ai_waiting_for_its_session_does_not_hold_shared_capacity():
+    limiter, release, log = WorkLimiter(3, 16), asyncio.Event(), []
+    async with limiter.ask((1, 65)):
+        second = asyncio.create_task(_hold(limiter, release, log, "A2"))
+        await asyncio.sleep(0)
+        with pytest.raises(SaturatedError):
+            async with limiter.ask((1, 65)):
+                pytest.fail("third question must be rejected")
+        async with limiter.ask((1, 66)), limiter.general():
+            assert not log
+            with pytest.raises(SaturatedError):
+                async with limiter.general():
+                    pytest.fail("group limit exceeded")
+        assert not log
+    release.set()
+    await second
+    assert log == ["A2"]
+    async with limiter.general(), limiter.general(), limiter.general():
+        pass
+
+
+async def test_expiry_and_shutdown_never_start_queued_questions():
+    limiter = WorkLimiter(3, 16, wait_timeout=0.03)
+    async with limiter.ask((1, 65)):
+        with pytest.raises(SaturatedError):
+            async with limiter.ask((1, 65)):
+                pytest.fail("expired request started")
+        log = []
+        waiting = asyncio.create_task(_hold(limiter, asyncio.Event(), log, "A2"))
+        await asyncio.sleep(0)
+        limiter.close()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+        assert log == []
+
+
+async def test_cancel_at_handoff_returns_reserved_capacity():
+    limiter = WorkLimiter(1, 1)
+    async with limiter.general():
+        waiting = asyncio.create_task(_hold(limiter, asyncio.Event(), [], "A1"))
+        await asyncio.sleep(0)
+    waiting.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await waiting
+    async with limiter.general():
+        pass
+
+
 async def _hold(limiter, release, log, name):
-    async with limiter:
+    async with limiter.ask((1, ord(name[0]))):
         log.append(name)
         await release.wait()
 
@@ -31,7 +79,7 @@ async def test_limiter_runs_two_queues_then_rejects():
 async def test_limiter_frees_capacity_on_error_and_cancel():
     limiter, release, log = WorkLimiter(running=1, waiting=1), asyncio.Event(), []
     with pytest.raises(ValueError):
-        async with limiter:
+        async with limiter.ask((1, 1)):
             raise ValueError
     running = asyncio.create_task(_hold(limiter, release, log, "running"))
     queued = asyncio.create_task(_hold(limiter, release, log, "queued"))
