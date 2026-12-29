@@ -33,6 +33,9 @@ class FakeAIProvider:
     def clear_session(self, session_key):
         self.sessions.pop(session_key, None)
 
+    def close(self):
+        pass
+
     def reset_sessions(self):
         self.sessions.clear()
 

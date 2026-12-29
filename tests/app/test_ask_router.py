@@ -1,6 +1,5 @@
 import asyncio
 import io
-import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -51,16 +50,15 @@ class AskBot(RecordingBot):
 
 async def ask(update, answer=("답변입니다",), bot=None, limiter=None):
     bot = bot or AskBot()
-    generate = Mock(side_effect=answer if isinstance(answer, Exception) else None)
-    ai_chat = SimpleNamespace(check_access=Mock(return_value=None), ask_authorized=generate)
-    ai_chat.ask_authorized.return_value = list(answer) if not isinstance(answer, Exception) else None
-    await feed(update, bot, ai_chat=ai_chat, work_limiter=limiter or WorkLimiter(2, 16))
-    return bot, ai_chat.ask_authorized
+    generate = AsyncMock(side_effect=answer if isinstance(answer, Exception) else None)
+    generate.return_value = list(answer) if not isinstance(answer, Exception) else None
+    await feed(update, bot, ai_service=SimpleNamespace(ask=generate), work_limiter=limiter or WorkLimiter(2, 16))
+    return bot, generate
 
 
 async def test_question_flow():
     bot, ai = await ask(message_update("/ask@stub_test_bot  오늘  뭐 먹지 ", thread_id=3))
-    ai.assert_called_once_with(42, 42, "오늘  뭐 먹지", "ko", None, None)
+    ai.assert_awaited_once_with(42, 42, "오늘  뭐 먹지", "ko", None, None)
     waiting, delete, answer = bot.requests
     assert (waiting.text, answer.text) == (strings.ask_waiting_msg, "답변입니다")
     assert isinstance(delete, DeleteMessage)
@@ -92,7 +90,7 @@ async def test_empty_question(update):
 )
 async def test_context_and_image(update, context, image):
     _, ai = await ask(update)
-    ai.assert_called_once_with(42, 42, "뭐야", "ko", context, image)
+    ai.assert_awaited_once_with(42, 42, "뭐야", "ko", context, image)
 
 
 async def test_photo_download_failure_sends_only_the_error(monkeypatch):
@@ -118,19 +116,19 @@ async def test_delete_failure_does_not_stop_the_answer(monkeypatch):
 
 
 async def test_at_most_two_run_and_the_overflow_is_told_to_retry():
-    limiter, release, started = WorkLimiter(running=2, waiting=1), threading.Event(), []
+    limiter, release, started = WorkLimiter(running=2, waiting=1), asyncio.Event(), []
 
-    def slow(*args):
+    async def slow(*args):
         started.append(args[2])
-        release.wait(5)
+        await asyncio.wait_for(release.wait(), timeout=5)
         return ["끝"]
 
     bot = AskBot()
-    ai_chat = SimpleNamespace(check_access=lambda *_: None, ask_authorized=slow)
+    service = SimpleNamespace(ask=slow)
     tasks = []
     for index in range(4):
         update = message_update(f"/ask {index}", chat={**CHAT, "id": 42 + index})
-        tasks.append(asyncio.create_task(feed(update, bot, ai_chat=ai_chat, work_limiter=limiter)))
+        tasks.append(asyncio.create_task(feed(update, bot, ai_service=service, work_limiter=limiter)))
         await asyncio.sleep(0.05)
     assert started == ["0", "1"]
     assert bot.texts == [strings.ask_waiting_msg] * 2 + [strings.busy_msg]

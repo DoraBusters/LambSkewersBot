@@ -39,6 +39,7 @@ pip install -e ".[dev]"
 app/
   main.py                    # aiogram polling, 라우팅 및 종료 처리
   executor.py                # 레거시·계산·DB 공용 동기 풀 (워커 2개, 대기 16건)
+  ai_service.py              # /ask 권한 확인과 응답 생성, 동기 SDK 어댑터
   blocking.py                # 긴 비동기 작업 동시 실행 3건, 그중 AI 최대 2건
   routers/                   # aiogram으로 전환한 명령과 버튼
   legacy/                    # 미전환 업데이트를 TeleBot에 전달
@@ -53,7 +54,7 @@ modules/
   ai/
     chat.py                  # AI 세션, provider 선택, rate limit, allowlist
     providers/
-      base.py                # AIProvider protocol과 공통 예외
+      base.py                # 동기·비동기 provider 규격, 요청·응답과 공통 예외
       gemini.py              # Gemini provider
       openai.py              # OpenAI provider
   api_models.py              # 외부 API pydantic 응답 모델

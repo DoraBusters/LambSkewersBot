@@ -5,7 +5,7 @@ import time
 from config import config
 from modules import log
 from modules.ai.diagnostics import build_diagnostic_event, sanitize_exception_message, sanitize_traceback
-from modules.ai.providers.base import AIClientError, AIServerError
+from modules.ai.providers.base import AIClientError, AIProvider, AIRequest, AIServerError
 from modules.ai.providers.gemini import DEFAULT_MODEL as GEMINI_DEFAULT_MODEL
 from modules.ai.providers.gemini import GeminiProvider
 from modules.ai.providers.openai import DEFAULT_MODEL as OPENAI_DEFAULT_MODEL
@@ -59,52 +59,57 @@ class AIChatManager:
     # --- Public API ---
 
     def ask(self, chat_id, user_id, question, language_code, context=None, image=None):
-        rejection = self.check_access(chat_id, user_id)
-        if rejection is not None:
-            return [rejection]
-        return self.ask_authorized(chat_id, user_id, question, language_code, context, image)
+        """Synchronous compatibility path for TeleBot."""
+        prepared = self.prepare_question(chat_id, user_id, question, language_code, context, image)
+        if isinstance(prepared, str):
+            return [prepared]
+        provider, request = prepared
+        try:
+            result = provider.ask(request.session_key, request.system_prompt, request.text, request.image)
+            return self.response_chunks(provider, result)
+        except Exception as error:
+            return self.error_chunks(error, question, context)
 
-    def check_access(self, chat_id, user_id) -> str | None:
-        """Keep the DB read and rate-limit reservation together on the sync worker."""
+    def prepare_question(
+        self, chat_id, user_id, question, language_code, context=None, image=None
+    ) -> tuple[AIProvider, AIRequest] | str:
+        """Return a rejection message or an authorized request bound to the current provider."""
         try:
             with self._lock:
                 if not self.is_chat_allowed(chat_id):
                     return strings.ask_not_allowed_msg
                 if not self.check_rate_limit(chat_id, user_id):
                     return strings.ask_rate_limit_msg
-        except Exception as e:
-            self._log_failure(e)
-            return strings.ask_error_msg
-        return None
-
-    def ask_authorized(self, chat_id, user_id, question, language_code, context=None, image=None):
-        """Generate only after check_access has accepted this request."""
-        try:
-            session_key = (chat_id, user_id)
-            system_prompt = self._build_system_prompt(language_code)
+                provider = self.provider
+                system_prompt = self._build_system_prompt(language_code)
             text = strings.ask_context_format.format(context=context, question=question) if context else question
-            result = self.provider.ask(session_key, system_prompt, text, image)
-            if not isinstance(result, str) or not result.strip():
-                logger.log_error(
-                    build_diagnostic_event(
-                        "ai.ask.response_invalid",
-                        strings.ask_provider_response_invalid_log_error_msg,
-                        provider=type(self.provider).__name__,
-                        model=getattr(self.provider, "model", None),
-                        result_type=type(result).__name__,
-                    )
+            return provider, AIRequest((chat_id, user_id), system_prompt, text, image)
+        except Exception as error:
+            self._log_failure(error, question, context)
+            return strings.ask_error_msg
+
+    def response_chunks(self, provider: AIProvider, result: str) -> list[str]:
+        if not isinstance(result, str) or not result.strip():
+            logger.log_error(
+                build_diagnostic_event(
+                    "ai.ask.response_invalid",
+                    strings.ask_provider_response_invalid_log_error_msg,
+                    provider=type(provider).__name__,
+                    model=getattr(provider, "model", None),
+                    result_type=type(result).__name__,
                 )
-                return [strings.ask_error_msg]
-            return self.split_response(result)
-        except TimeoutError:
+            )
+            return [strings.ask_error_msg]
+        return self.split_response(result)
+
+    def error_chunks(self, error: Exception, question: str, context: str | None) -> list[str]:
+        if isinstance(error, TimeoutError):
             return [strings.ask_timeout_msg]
-        except AIClientError:
+        if isinstance(error, AIClientError):
             return [strings.ask_client_error_msg]
-        except AIServerError:
-            return [strings.ask_error_msg]
-        except Exception as e:
-            self._log_failure(e, question, context)
-            return [strings.ask_error_msg]
+        if not isinstance(error, AIServerError):
+            self._log_failure(error, question, context)
+        return [strings.ask_error_msg]
 
     def _log_failure(self, e, question="", context=None):
         logger.log_error(

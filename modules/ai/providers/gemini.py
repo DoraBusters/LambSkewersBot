@@ -69,6 +69,13 @@ class GeminiProvider:
 
         return result
 
+    def close(self) -> None:
+        with self._lock:
+            client, self.client = self.client, None
+        self._executor.shutdown(wait=False, cancel_futures=True)
+        if client is not None:
+            client.close()
+
     def clear_session(self, session_key: tuple) -> None:
         with self._lock:
             self.sessions.pop(session_key, None)

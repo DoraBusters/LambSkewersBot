@@ -13,6 +13,7 @@ from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand, ReplyParameters, Update
 
 from app import routing
+from app.ai_service import AIService
 from app.blocking import SaturatedError, WorkLimiter
 from app.legacy.executor import LegacyExecutor
 from app.legacy.runtime import LegacyRuntime, configure_api_url
@@ -105,9 +106,10 @@ class BotApp:
             on_rejected=self._notify_busy,
         )
 
+        # One manager: legacy admin actions and /clear_chat still own the same state.
+        self.ai_service = AIService(self.legacy.hub.ai_chat, self.executor)
         self.dispatcher = Dispatcher(
-            # Shared with the legacy side: admin settings and /clear_chat still run there.
-            ai_chat=self.legacy.hub.ai_chat,
+            ai_service=self.ai_service,
             work_limiter=self.limiter,
             sync_executor=self.executor,
         )
@@ -174,6 +176,14 @@ class BotApp:
         if unfinished_migrated:
             logger.log_error(f"Shut down with {unfinished_migrated} unfinished migrated update(s).")
         self.unfinished_on_shutdown = unfinished_sync + unfinished_migrated
+        # A cancelled handler can still have a live synchronous SDK call. Do not
+        # close its client underneath it or extend the existing cleanup budget.
+        if not self.unfinished_on_shutdown:
+            try:
+                async with asyncio.timeout(SHUTDOWN_CLEANUP_TIMEOUT):
+                    await self.ai_service.aclose()
+            except Exception:
+                logger.log_error("Failed to close AI provider during shutdown.")
 
     async def _notify_busy(self, update: Update):
         if update.message is not None:
